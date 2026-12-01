@@ -82,17 +82,20 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
 
         @Override
         public void onReceive(Context context, Intent intent) {
-            if (isFinishing() || isDestroyed() || intent == null || intent.getAction() == null) return;
+            if (isFinishing() || isDestroyed() || intent == null || intent.getAction() == null)
+                return;
             String action = intent.getAction();
             if (AccentColorHelper.ACTION_ACCENT_COLOR_CHANGED.equals(action)) {
                 applyAccentStyle();
-                if (songsAdapter != null) songsAdapter.notifyDataSetChanged();
+                if (songsAdapter != null)
+                    songsAdapter.notifyDataSetChanged();
             } else if (PermissionHelper.ACTION_PERMISSIONS_GRANTED.equals(action)) {
                 loadGroupSongs(groupType, groupName);
             } else if (MusicService.BROADCAST_UPDATE_UI.equals(action) && songsAdapter != null) {
                 String currentPath = MusicService.getActiveSongPath();
                 boolean currentPlaying = MusicService.isActivelyPlaying();
-                boolean pathChanged = (currentPath == null) ? (lastSongPath != null) : !currentPath.equals(lastSongPath);
+                boolean pathChanged = (currentPath == null) ? (lastSongPath != null)
+                        : !currentPath.equals(lastSongPath);
                 if (pathChanged || currentPlaying != lastPlaying) {
                     lastSongPath = currentPath;
                     lastPlaying = currentPlaying;
@@ -153,23 +156,24 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
                             importSongsFromDocumentTreeUri(treeUri);
                         }
                     }
-                }
-        );
+                });
         songDeletionHelper = SongDeletionHelper.forActivity(this);
 
         View.OnClickListener importFolderListener = v -> PermissionHelper.ensurePermissions(
                 GroupSongsActivity.this,
-                this::showImportFromFolderDialog
-        );
+                this::showImportFromFolderDialog);
         View.OnClickListener addSongsListener = v -> PermissionHelper.ensurePermissions(
                 GroupSongsActivity.this,
-                this::showSelectSongsToImportDialog
-        );
+                this::showSelectSongsToImportDialog);
 
-        if (btnEmptyImportFolder != null) btnEmptyImportFolder.setOnClickListener(importFolderListener);
-        if (btnTopImportFolder != null) btnTopImportFolder.setOnClickListener(importFolderListener);
-        if (btnEmptyAddSongs != null) btnEmptyAddSongs.setOnClickListener(addSongsListener);
-        if (btnTopAddSongs != null) btnTopAddSongs.setOnClickListener(addSongsListener);
+        if (btnEmptyImportFolder != null)
+            btnEmptyImportFolder.setOnClickListener(importFolderListener);
+        if (btnTopImportFolder != null)
+            btnTopImportFolder.setOnClickListener(importFolderListener);
+        if (btnEmptyAddSongs != null)
+            btnEmptyAddSongs.setOnClickListener(addSongsListener);
+        if (btnTopAddSongs != null)
+            btnTopAddSongs.setOnClickListener(addSongsListener);
 
         View btnTopExportM3u = findViewById(R.id.btnTopExportM3u);
         if (btnTopExportM3u != null) {
@@ -178,9 +182,11 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
                     PlaylistManager pm = new PlaylistManager(GroupSongsActivity.this);
                     File out = pm.exportPlaylistToM3u(GroupSongsActivity.this, groupName);
                     if (out != null) {
-                        Toast.makeText(GroupSongsActivity.this, "Exported to " + out.getAbsolutePath(), Toast.LENGTH_LONG).show();
+                        Toast.makeText(GroupSongsActivity.this, "Exported to " + out.getAbsolutePath(),
+                                Toast.LENGTH_LONG).show();
                     } else {
-                        Toast.makeText(GroupSongsActivity.this, "Failed to export .m3u playlist", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(GroupSongsActivity.this, "Failed to export .m3u playlist", Toast.LENGTH_SHORT)
+                                .show();
                     }
                 }
             });
@@ -245,7 +251,8 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
         super.onPause();
         try {
             unregisterReceiver(playbackStateReceiver);
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+        }
     }
 
     @Override
@@ -256,8 +263,7 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
                 getMenuInflater(),
                 R.menu.menu_search,
                 "Search tracks in list...",
-                this::filterSongs
-        );
+                this::filterSongs);
         return true;
     }
 
@@ -325,7 +331,8 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
                     intent.setAction(MusicService.ACTION_ADD_MULTIPLE_TO_QUEUE);
                     intent.putStringArrayListExtra("songPaths", selectedPaths);
                     startService(intent);
-                    Toast.makeText(GroupSongsActivity.this, selectedPaths.size() + " added to queue", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(GroupSongsActivity.this, selectedPaths.size() + " added to queue",
+                            Toast.LENGTH_SHORT).show();
                     mode.finish();
                     return true;
                 } else if (id == R.id.action_play_next) {
@@ -333,7 +340,8 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
                     intent.setAction(MusicService.ACTION_PLAY_NEXT_MULTIPLE);
                     intent.putStringArrayListExtra("songPaths", selectedPaths);
                     startService(intent);
-                    Toast.makeText(GroupSongsActivity.this, selectedPaths.size() + " will play next", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(GroupSongsActivity.this, selectedPaths.size() + " will play next",
+                            Toast.LENGTH_SHORT).show();
                     mode.finish();
                     return true;
                 } else if (id == R.id.action_add_to_playlist) {
@@ -342,7 +350,8 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
                     return true;
                 } else if (id == R.id.action_fav) {
                     favManager.addFavourites(selectedPaths);
-                    Toast.makeText(GroupSongsActivity.this, selectedPaths.size() + " added to Favourites", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(GroupSongsActivity.this, selectedPaths.size() + " added to Favourites",
+                            Toast.LENGTH_SHORT).show();
                     mode.finish();
                     return true;
                 } else if (id == R.id.action_delete) {
@@ -351,7 +360,8 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
                         for (String path : selectedPaths) {
                             pm.removeSongFromPlaylist(groupName, path);
                         }
-                        Toast.makeText(GroupSongsActivity.this, selectedPaths.size() + " removed from playlist", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(GroupSongsActivity.this, selectedPaths.size() + " removed from playlist",
+                                Toast.LENGTH_SHORT).show();
                         loadGroupSongs(groupType, groupName);
                         mode.finish();
                         return true;
@@ -426,16 +436,15 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
                 }
             } else if ("artist".equals(type)) {
                 selection += " AND " + MediaStore.Audio.Media.ARTIST + "=?";
-                selectionArgs = new String[]{name};
+                selectionArgs = new String[] { name };
             } else if ("album".equals(type)) {
                 selection += " AND " + MediaStore.Audio.Media.ALBUM + "=?";
-                selectionArgs = new String[]{name};
+                selectionArgs = new String[] { name };
             }
 
             try {
                 Cursor cursor = getContentResolver().query(
-                        uri, null, selection, selectionArgs, MediaStore.Audio.Media.TITLE + " ASC"
-                );
+                        uri, null, selection, selectionArgs, MediaStore.Audio.Media.TITLE + " ASC");
 
                 if (cursor != null) {
                     while (cursor.moveToNext()) {
@@ -452,23 +461,28 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
 
                         String artist = "Unknown Artist";
                         try {
-                            String rawArtist = cursor.getString(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST));
+                            String rawArtist = cursor
+                                    .getString(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST));
                             if (rawArtist != null && !rawArtist.equals("<unknown>")) {
                                 artist = rawArtist;
                             }
-                        } catch (Exception ignored) {}
+                        } catch (Exception ignored) {
+                        }
 
                         try {
-                            long durationMs = cursor.getLong(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION));
+                            long durationMs = cursor
+                                    .getLong(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION));
                             TrackMetadataHelper.cacheDuration(path, durationMs);
-                        } catch (Exception ignored) {}
+                        } catch (Exception ignored) {
+                        }
 
                         allSongList.add(path);
                         artistList.add(artist);
                     }
                     cursor.close();
                 }
-            } catch (Exception ignored) {}
+            } catch (Exception ignored) {
+            }
         }
 
         allItems = new String[allSongList.size()];
@@ -518,11 +532,14 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
         boolean isEmpty = allSongList.isEmpty();
 
         if (isPlaylist && isEmpty) {
-            if (layoutPlaylistEmpty != null) layoutPlaylistEmpty.setVisibility(View.VISIBLE);
-            if (layoutPlaylistTopActions != null) layoutPlaylistTopActions.setVisibility(View.GONE);
+            if (layoutPlaylistEmpty != null)
+                layoutPlaylistEmpty.setVisibility(View.VISIBLE);
+            if (layoutPlaylistTopActions != null)
+                layoutPlaylistTopActions.setVisibility(View.GONE);
             listView.setVisibility(View.GONE);
         } else {
-            if (layoutPlaylistEmpty != null) layoutPlaylistEmpty.setVisibility(View.GONE);
+            if (layoutPlaylistEmpty != null)
+                layoutPlaylistEmpty.setVisibility(View.GONE);
             if (layoutPlaylistTopActions != null) {
                 layoutPlaylistTopActions.setVisibility(isPlaylist ? View.VISIBLE : View.GONE);
             }
@@ -532,15 +549,15 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
 
     private Map<String, String> queryArtistLookupMap() {
         Map<String, String> map = new HashMap<>();
-        if (!PermissionHelper.hasAudioPermission(this)) return map;
+        if (!PermissionHelper.hasAudioPermission(this))
+            return map;
         try {
             Cursor cursor = getContentResolver().query(
                     MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
-                    new String[]{MediaStore.Audio.Media.DATA, MediaStore.Audio.Media.ARTIST},
+                    new String[] { MediaStore.Audio.Media.DATA, MediaStore.Audio.Media.ARTIST },
                     MediaStore.Audio.Media.IS_MUSIC + "!=0",
                     null,
-                    null
-            );
+                    null);
             if (cursor != null) {
                 while (cursor.moveToNext()) {
                     String path = cursor.getString(0);
@@ -551,26 +568,29 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
                 }
                 cursor.close();
             }
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+        }
         return map;
     }
 
     /**
-     * AIMP-style "Import from Folder" dialog: lets the user pick one or more folders
-     * on the device (or launch the system folder browser) and imports all songs inside them.
+     * AIMP-style "Import from Folder" dialog: lets the user pick one or more
+     * folders
+     * on the device (or launch the system folder browser) and imports all songs
+     * inside them.
      */
     private void showImportFromFolderDialog() {
-        if (!PermissionHelper.hasAudioPermission(this)) return;
+        if (!PermissionHelper.hasAudioPermission(this))
+            return;
 
         Map<String, ArrayList<String>> folderToSongs = new LinkedHashMap<>();
         try {
             Cursor cursor = getContentResolver().query(
                     MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
-                    new String[]{MediaStore.Audio.Media.DATA},
+                    new String[] { MediaStore.Audio.Media.DATA },
                     MediaStore.Audio.Media.IS_MUSIC + "!=0",
                     null,
-                    MediaStore.Audio.Media.TITLE + " ASC"
-            );
+                    MediaStore.Audio.Media.TITLE + " ASC");
             if (cursor != null) {
                 while (cursor.moveToNext()) {
                     String path = cursor.getString(0);
@@ -589,13 +609,15 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
                 }
                 cursor.close();
             }
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+        }
 
         List<String> folderList = new ArrayList<>(folderToSongs.keySet());
         Collections.sort(folderList, (a, b) -> {
             boolean aAllowed = MusicFolderHelper.isFolderAllowed(this, a);
             boolean bAllowed = MusicFolderHelper.isFolderAllowed(this, b);
-            if (aAllowed != bAllowed) return aAllowed ? -1 : 1;
+            if (aAllowed != bAllowed)
+                return aAllowed ? -1 : 1;
             return a.compareToIgnoreCase(b);
         });
 
@@ -642,9 +664,9 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
                     PlaylistManager pm = new PlaylistManager(this);
                     pm.addSongsToPlaylist(groupName, toImport);
                     loadGroupSongs(groupType, groupName);
-                    Toast.makeText(this, "Imported " + toImport.size() + " tracks into " + groupName, Toast.LENGTH_SHORT).show();
-                }
-        );
+                    Toast.makeText(this, "Imported " + toImport.size() + " tracks into " + groupName,
+                            Toast.LENGTH_SHORT).show();
+                });
     }
 
     private void launchSystemFolderPicker() {
@@ -679,11 +701,10 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
                 try {
                     Cursor cursor = getContentResolver().query(
                             MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
-                            new String[]{MediaStore.Audio.Media.DATA},
+                            new String[] { MediaStore.Audio.Media.DATA },
                             MediaStore.Audio.Media.IS_MUSIC + "!=0",
                             null,
-                            MediaStore.Audio.Media.TITLE + " ASC"
-                    );
+                            MediaStore.Audio.Media.TITLE + " ASC");
                     if (cursor != null) {
                         while (cursor.moveToNext()) {
                             String path = cursor.getString(0);
@@ -693,7 +714,8 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
                         }
                         cursor.close();
                     }
-                } catch (Exception ignored) {}
+                } catch (Exception ignored) {
+                }
             }
         }
 
@@ -728,13 +750,15 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
                     return Environment.getExternalStorageDirectory().getAbsolutePath();
                 }
             }
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+        }
         return null;
     }
 
     private void collectAudioFilesFromDirectory(File dir, ArrayList<String> outPaths) {
         File[] files = dir.listFiles();
-        if (files == null) return;
+        if (files == null)
+            return;
         for (File f : files) {
             if (f.isDirectory()) {
                 collectAudioFilesFromDirectory(f, outPaths);
@@ -745,7 +769,8 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
     }
 
     private boolean isAudioFileName(String name) {
-        if (name == null) return false;
+        if (name == null)
+            return false;
         String lower = name.toLowerCase(Locale.ROOT);
         return lower.endsWith(".mp3")
                 || lower.endsWith(".flac")
@@ -756,7 +781,8 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
     }
 
     private void showSelectSongsToImportDialog() {
-        if (!PermissionHelper.hasAudioPermission(this)) return;
+        if (!PermissionHelper.hasAudioPermission(this))
+            return;
 
         ArrayList<String> allPaths = new ArrayList<>();
         ArrayList<String> allLabels = new ArrayList<>();
@@ -764,11 +790,10 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
         try {
             Cursor cursor = getContentResolver().query(
                     MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
-                    new String[]{MediaStore.Audio.Media.DATA, MediaStore.Audio.Media.ARTIST},
+                    new String[] { MediaStore.Audio.Media.DATA, MediaStore.Audio.Media.ARTIST },
                     MediaStore.Audio.Media.IS_MUSIC + "!=0",
                     null,
-                    MediaStore.Audio.Media.TITLE + " ASC"
-            );
+                    MediaStore.Audio.Media.TITLE + " ASC");
             if (cursor != null) {
                 while (cursor.moveToNext()) {
                     String path = cursor.getString(0);
@@ -777,13 +802,15 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
                         allPaths.add(path);
                         String title = path.substring(path.lastIndexOf("/") + 1)
                                 .replaceAll("(?i)\\.(mp3|wav|m4a|flac|ogg|aac)$", "");
-                        String cleanArtist = (artist != null && !artist.equals("<unknown>")) ? artist : "Unknown Artist";
+                        String cleanArtist = (artist != null && !artist.equals("<unknown>")) ? artist
+                                : "Unknown Artist";
                         allLabels.add(title + "\n" + cleanArtist);
                     }
                 }
                 cursor.close();
             }
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+        }
 
         if (allPaths.isEmpty()) {
             Toast.makeText(this, "No tracks found in your library", Toast.LENGTH_SHORT).show();
@@ -813,29 +840,48 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
                         PlaylistManager pm = new PlaylistManager(this);
                         pm.addSongsToPlaylist(groupName, selected);
                         loadGroupSongs(groupType, groupName);
-                        Toast.makeText(this, "Added " + selected.size() + " tracks to " + groupName, Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "Added " + selected.size() + " tracks to " + groupName, Toast.LENGTH_SHORT)
+                                .show();
                     }
-                }
-        );
+                });
     }
 
-    private abstract static class IndexedGroupAdapter extends BaseAdapter implements SectionIndexer {}
+    private abstract static class IndexedGroupAdapter extends BaseAdapter implements SectionIndexer {
+    }
 
     private void setAdapter() {
         final AlphabetSectionIndexer indexer = new AlphabetSectionIndexer(items);
         songsAdapter = new IndexedGroupAdapter() {
             @Override
-            public Object[] getSections() { return indexer.getSections(); }
+            public Object[] getSections() {
+                return indexer.getSections();
+            }
+
             @Override
-            public int getPositionForSection(int sectionIndex) { return indexer.getPositionForSection(sectionIndex); }
+            public int getPositionForSection(int sectionIndex) {
+                return indexer.getPositionForSection(sectionIndex);
+            }
+
             @Override
-            public int getSectionForPosition(int position) { return indexer.getSectionForPosition(position); }
+            public int getSectionForPosition(int position) {
+                return indexer.getSectionForPosition(position);
+            }
+
             @Override
-            public int getCount() { return items.length; }
+            public int getCount() {
+                return items.length;
+            }
+
             @Override
-            public Object getItem(int i) { return null; }
+            public Object getItem(int i) {
+                return null;
+            }
+
             @Override
-            public long getItemId(int i) { return 0; }
+            public long getItemId(int i) {
+                return 0;
+            }
+
             @Override
             public View getView(int i, View view, ViewGroup parent) {
                 View v = getLayoutInflater().inflate(R.layout.list_items, null);
@@ -846,22 +892,26 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
                 ImageView imgCheckMark = v.findViewById(R.id.imgCheckMark);
 
                 txt.setText(items[i]);
-                if (txtArtist != null) txtArtist.setText(artists[i]);
+                if (txtArtist != null)
+                    txtArtist.setText(artists[i]);
 
                 boolean isChecked = isMultiSelectMode && listView.isItemChecked(i);
                 if (isMultiSelectMode) {
-                    if (btnMore != null) btnMore.setVisibility(View.GONE);
+                    if (btnMore != null)
+                        btnMore.setVisibility(View.GONE);
                     if (imgCheckMark != null) {
                         imgCheckMark.setVisibility(View.VISIBLE);
                         imgCheckMark.setImageResource(isChecked
                                 ? R.drawable.ic_check_simple
                                 : R.drawable.ic_check_circle_outline);
                         imgCheckMark.setImageTintList(ColorStateList.valueOf(
-                                isChecked ? android.graphics.Color.WHITE : android.graphics.Color.parseColor("#3D4454")));
+                                isChecked ? AccentColorHelper.getAccentColor(GroupSongsActivity.this) : android.graphics.Color.parseColor("#3D4454")));
                     }
                 } else {
-                    if (btnMore != null) btnMore.setVisibility(View.VISIBLE);
-                    if (imgCheckMark != null) imgCheckMark.setVisibility(View.GONE);
+                    if (btnMore != null)
+                        btnMore.setVisibility(View.VISIBLE);
+                    if (imgCheckMark != null)
+                        imgCheckMark.setVisibility(View.GONE);
                 }
 
                 String path = songList.get(i);
@@ -871,7 +921,8 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
 
                 // Inline quick Up/Down reorder buttons for custom playlists
                 android.widget.LinearLayout endCluster = v.findViewById(R.id.endControlsCluster);
-                if (endCluster != null && "playlist".equals(groupType) && !isMultiSelectMode && currentQuery.trim().isEmpty()) {
+                if (endCluster != null && "playlist".equals(groupType) && !isMultiSelectMode
+                        && currentQuery.trim().isEmpty()) {
                     float density = getResources().getDisplayMetrics().density;
                     int btnSize = (int) (28 * density);
 
@@ -879,7 +930,8 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
                     btnUp.setText("▲");
                     btnUp.setTextSize(11f);
                     btnUp.setGravity(android.view.Gravity.CENTER);
-                    btnUp.setTextColor(i > 0 ? android.graphics.Color.parseColor("#C8D0DC") : android.graphics.Color.parseColor("#3E4554"));
+                    btnUp.setTextColor(i > 0 ? android.graphics.Color.parseColor("#C8D0DC")
+                            : android.graphics.Color.parseColor("#3E4554"));
                     btnUp.setLayoutParams(new LinearLayout.LayoutParams(btnSize, btnSize));
                     btnUp.setEnabled(i > 0);
                     btnUp.setOnClickListener(vUp -> {
@@ -894,7 +946,8 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
                     btnDown.setText("▼");
                     btnDown.setTextSize(11f);
                     btnDown.setGravity(android.view.Gravity.CENTER);
-                    btnDown.setTextColor(i < songList.size() - 1 ? android.graphics.Color.parseColor("#C8D0DC") : android.graphics.Color.parseColor("#3E4554"));
+                    btnDown.setTextColor(i < songList.size() - 1 ? android.graphics.Color.parseColor("#C8D0DC")
+                            : android.graphics.Color.parseColor("#3E4554"));
                     btnDown.setLayoutParams(new LinearLayout.LayoutParams(btnSize, btnSize));
                     btnDown.setEnabled(i < songList.size() - 1);
                     btnDown.setOnClickListener(vDown -> {
@@ -945,7 +998,10 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
                                 return true;
                             } else if (item.getItemId() == R.id.action_fav) {
                                 favManager.toggleFavourite(path);
-                                Toast.makeText(GroupSongsActivity.this, favManager.isFavourite(path) ? "Added to Favourites" : "Removed from Favourites", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(GroupSongsActivity.this,
+                                        favManager.isFavourite(path) ? "Added to Favourites"
+                                                : "Removed from Favourites",
+                                        Toast.LENGTH_SHORT).show();
                                 return true;
                             } else if (item.getItemId() == R.id.action_play_next) {
                                 Intent intent = new Intent(GroupSongsActivity.this, MusicService.class);
@@ -964,14 +1020,16 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
                             } else if (item.getItemId() == R.id.action_add_to_playlist) {
                                 showAddToPlaylistDialog(path);
                                 return true;
-                            } else if (SongMenuActionsHelper.handleCommonMenuAction(GroupSongsActivity.this, item.getItemId(), path)) {
+                            } else if (SongMenuActionsHelper.handleCommonMenuAction(GroupSongsActivity.this,
+                                    item.getItemId(), path)) {
                                 return true;
                             } else if (item.getItemId() == R.id.action_delete) {
                                 if ("playlist".equals(groupType)) {
                                     PlaylistManager pm = new PlaylistManager(GroupSongsActivity.this);
                                     pm.removeSongFromPlaylist(groupName, path);
                                     loadGroupSongs(groupType, groupName);
-                                    Toast.makeText(GroupSongsActivity.this, "Removed from " + groupName, Toast.LENGTH_SHORT).show();
+                                    Toast.makeText(GroupSongsActivity.this, "Removed from " + groupName,
+                                            Toast.LENGTH_SHORT).show();
                                 } else if (songDeletionHelper != null) {
                                     songDeletionHelper.deleteSong(path, () -> {
                                         if (!isFinishing() && !isDestroyed()) {
@@ -1019,13 +1077,14 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
         }, null);
         AutoHideScrollHelper.attach(listView, this, null);
 
-        listView.setOnItemClickListener((parent, view, position, id) ->
-                MusicService.startPlaybackList(this, songList, position));
+        listView.setOnItemClickListener(
+                (parent, view, position, id) -> MusicService.startPlaybackList(this, songList, position));
     }
 
     @Override
     public void setBarsVisible(boolean visible) {
-        if (areBarsVisible == visible) return;
+        if (areBarsVisible == visible)
+            return;
         areBarsVisible = visible;
         AutoHideScrollHelper.animateTopBarCollapse(toolbar, visible);
         if (layoutPlaylistTopActions != null && "playlist".equals(groupType) && !allSongList.isEmpty()) {

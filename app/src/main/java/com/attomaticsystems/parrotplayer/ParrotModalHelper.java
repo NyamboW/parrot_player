@@ -599,7 +599,7 @@ public final class ParrotModalHelper {
                     int size = dp(context, 18);
                     check.setLayoutParams(new LinearLayout.LayoutParams(size, size));
                     check.setImageResource(R.drawable.ic_check_simple);
-                    ImageViewCompat.setImageTintList(check, ColorStateList.valueOf(Color.WHITE));
+                    ImageViewCompat.setImageTintList(check, ColorStateList.valueOf(AccentColorHelper.getAccentColor(context)));
                     row.addView(check);
                 }
 
@@ -777,7 +777,7 @@ public final class ParrotModalHelper {
                 check.setLayoutParams(checkLp);
                 if (isChecked) {
                     check.setImageResource(R.drawable.ic_check_simple);
-                    ImageViewCompat.setImageTintList(check, ColorStateList.valueOf(Color.WHITE));
+                    ImageViewCompat.setImageTintList(check, ColorStateList.valueOf(AccentColorHelper.getAccentColor(context)));
                     check.setAlpha(1f);
                 } else {
                     check.setImageResource(R.drawable.ic_check_circle_outline);
