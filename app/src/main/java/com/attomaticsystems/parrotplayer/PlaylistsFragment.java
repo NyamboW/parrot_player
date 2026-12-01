@@ -372,11 +372,11 @@ public class PlaylistsFragment extends Fragment {
     private void showRenamePlaylistDialog(final String oldName) {
         ParrotModalHelper.showTextInputDialog(
                 requireContext(),
-                "Rename Playlist",
-                "Update name for '" + oldName + "'",
+                "Rename playlist",
+                "Playlist name:",
                 "Playlist name",
                 oldName,
-                "Rename",
+                "OK",
                 null,
                 null,
                 newName -> {
@@ -397,12 +397,12 @@ public class PlaylistsFragment extends Fragment {
     private void showCreatePlaylistDialog() {
         ParrotModalHelper.showTextInputDialog(
                 requireContext(),
-                "Create New Playlist",
-                "Enter a name or import an existing .M3U playlist",
-                "Playlist name",
+                "Create playlist",
+                "Playlist name:",
+                "New Playlist",
                 null,
-                "Create",
-                "Import .M3U File",
+                "OK",
+                "Import .M3U",
                 this::launchM3uFilePicker,
                 name -> {
                     playlistManager.createPlaylist(name);

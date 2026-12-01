@@ -216,38 +216,37 @@ public final class TrackTagEditorHelper {
 
         LinearLayout card = new LinearLayout(context);
         card.setOrientation(LinearLayout.VERTICAL);
-        int pad = Math.round(20 * density);
-        card.setPadding(pad, pad, pad, Math.round(16 * density));
+        int pad = Math.round(22 * density);
+        card.setPadding(pad, Math.round(20 * density), pad, Math.round(12 * density));
         GradientDrawable cardBg = new GradientDrawable();
-        cardBg.setColor(Color.parseColor("#181C24"));
-        cardBg.setCornerRadius(24 * density);
-        cardBg.setStroke(Math.round(1 * density), Color.parseColor("#2B3140"));
+        cardBg.setColor(Color.parseColor("#23252A"));
+        cardBg.setCornerRadius(18 * density);
         card.setBackground(cardBg);
 
         // Header
         TextView txtHeader = new TextView(context);
         txtHeader.setText("Edit Track Tags & Lyrics");
-        txtHeader.setTextColor(Color.WHITE);
-        txtHeader.setTextSize(17.5f);
+        txtHeader.setTextColor(accent);
+        txtHeader.setTextSize(18f);
         txtHeader.setTypeface(null, Typeface.BOLD);
         card.addView(txtHeader);
 
         ScrollView scrollView = new ScrollView(context);
         LinearLayout.LayoutParams scrollLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        scrollLp.topMargin = Math.round(12 * density);
+        scrollLp.topMargin = Math.round(10 * density);
         scrollView.setLayoutParams(scrollLp);
 
         LinearLayout form = new LinearLayout(context);
         form.setOrientation(LinearLayout.VERTICAL);
         scrollView.addView(form);
 
-        int mutedLabelColor = Color.parseColor("#8F98A8");
-        final EditText inputTitle = addLabeledInput(context, form, "TITLE", initialTitle, "Track title", false, mutedLabelColor, density);
-        final EditText inputArtist = addLabeledInput(context, form, "ARTIST", initialArtist, "Artist name", false, mutedLabelColor, density);
-        final EditText inputAlbum = addLabeledInput(context, form, "ALBUM", initialAlbum, "Album name", false, mutedLabelColor, density);
-        final EditText inputLyrics = addLabeledInput(context, form, "LYRICS (PLAIN OR [mm:ss.xx] LRC)",
-                initialLyrics, "Paste plain lyrics or timestamped [00:12.50] LRC lines...", true, mutedLabelColor, density);
+        int mutedLabelColor = Color.parseColor("#9AA3B5");
+        final EditText inputTitle = addLabeledInput(context, form, "Title", initialTitle, "Track title", false, mutedLabelColor, accent, density);
+        final EditText inputArtist = addLabeledInput(context, form, "Artist", initialArtist, "Artist name", false, mutedLabelColor, accent, density);
+        final EditText inputAlbum = addLabeledInput(context, form, "Album", initialAlbum, "Album name", false, mutedLabelColor, accent, density);
+        final EditText inputLyrics = addLabeledInput(context, form, "Lyrics (Plain or [mm:ss.xx] LRC)",
+                initialLyrics, "Paste plain lyrics or timestamped [00:12.50] LRC lines...", true, mutedLabelColor, accent, density);
 
         card.addView(scrollView);
 
@@ -272,14 +271,14 @@ public final class TrackTagEditorHelper {
         rowLp.topMargin = Math.round(16 * density);
         btnRow.setLayoutParams(rowLp);
 
-        TextView btnCancel = createActionButton(context, "Cancel", Color.parseColor("#222733"), Color.parseColor("#8F98A8"), false, density);
+        TextView btnCancel = ParrotModalHelper.createTextButton(context, "Cancel", accent);
         btnCancel.setOnClickListener(v -> dialog.dismiss());
         btnRow.addView(btnCancel);
 
-        TextView btnSave = createActionButton(context, "Save Tags", Color.parseColor("#F2F4F8"), Color.parseColor("#111318"), true, density);
+        TextView btnSave = ParrotModalHelper.createTextButton(context, "Save", accent);
         LinearLayout.LayoutParams saveLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        saveLp.setMarginStart(Math.round(10 * density));
+        saveLp.setMarginStart(Math.round(4 * density));
         btnSave.setLayoutParams(saveLp);
         btnSave.setOnClickListener(v -> {
             String newTitle = inputTitle.getText() != null ? inputTitle.getText().toString().trim() : "";
@@ -307,17 +306,17 @@ public final class TrackTagEditorHelper {
                                             String initialValue,
                                             String hint,
                                             boolean multiLine,
-                                            int accent,
+                                            int labelColor,
+                                            int accentColor,
                                             float density) {
         TextView label = new TextView(context);
         label.setText(labelText);
-        label.setTextColor(accent);
-        label.setTextSize(10.5f);
-        label.setTypeface(null, Typeface.BOLD);
+        label.setTextColor(labelColor);
+        label.setTextSize(12f);
         LinearLayout.LayoutParams labelLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        labelLp.topMargin = Math.round(10 * density);
-        labelLp.bottomMargin = Math.round(4 * density);
+        labelLp.topMargin = Math.round(12 * density);
+        labelLp.bottomMargin = Math.round(2 * density);
         label.setLayoutParams(labelLp);
         parent.addView(label);
 
@@ -325,10 +324,10 @@ public final class TrackTagEditorHelper {
         input.setText(initialValue);
         input.setHint(hint);
         input.setHintTextColor(Color.parseColor("#6E778A"));
-        input.setTextColor(Color.WHITE);
-        input.setTextSize(14.5f);
-        int padH = Math.round(14 * density);
-        int padV = Math.round(11 * density);
+        input.setTextColor(Color.parseColor("#ECEFF4"));
+        input.setTextSize(15f);
+        int padH = Math.round(2 * density);
+        int padV = Math.round(8 * density);
         input.setPadding(padH, padV, padH, padV);
 
         if (multiLine) {
@@ -342,28 +341,9 @@ public final class TrackTagEditorHelper {
             input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         }
 
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.parseColor("#101319"));
-        bg.setCornerRadius(12 * density);
-        bg.setStroke(Math.round(1 * density), Color.parseColor("#2E3545"));
-        input.setBackground(bg);
+        input.setBackground(ParrotModalHelper.createUnderlineDrawable(context, accentColor));
 
         parent.addView(input);
         return input;
-    }
-
-    private static TextView createActionButton(Context context, String label, int bgColor, int textColor, boolean bold, float density) {
-        TextView btn = new TextView(context);
-        btn.setText(label);
-        btn.setTextColor(textColor);
-        btn.setTextSize(14f);
-        btn.setTypeface(null, bold ? Typeface.BOLD : Typeface.NORMAL);
-        btn.setGravity(Gravity.CENTER);
-        btn.setPadding(Math.round(18 * density), Math.round(10 * density), Math.round(18 * density), Math.round(10 * density));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(bgColor);
-        bg.setCornerRadius(12 * density);
-        btn.setBackground(bg);
-        return btn;
     }
 }

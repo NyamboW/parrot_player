@@ -8,7 +8,9 @@ import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.os.Build;
 import android.text.InputType;
@@ -35,25 +37,21 @@ import androidx.annotation.Nullable;
 import androidx.core.widget.ImageViewCompat;
 
 import java.util.ArrayList;
+import java.util.Locale;
 
 /**
- * Clean, minimal dark-themed modal and dialog system with restrained neutral surfaces
- * and crisp monochrome typography.
+ * Minimal, clean dark dialog system inspired by classic native audio players:
+ * dark charcoal surface, theme-colored title & borderless text actions,
+ * clean bottom-underlined inputs, and flat list rows with simple ticks.
  */
 public final class ParrotModalHelper {
 
-    private static final int COLOR_SURFACE = Color.parseColor("#161920");
-    private static final int COLOR_SURFACE_STROKE = Color.parseColor("#252A36");
-    private static final int COLOR_INPUT_BG = Color.parseColor("#101218");
-    private static final int COLOR_INPUT_STROKE = Color.parseColor("#2A303D");
-    private static final int COLOR_ROW_SELECTED_BG = Color.parseColor("#202531");
-    private static final int COLOR_SECONDARY_BTN_BG = Color.parseColor("#222733");
-    private static final int COLOR_PRIMARY_BTN_BG = Color.parseColor("#F2F4F8");
-    private static final int COLOR_PRIMARY_BTN_TEXT = Color.parseColor("#111318");
-    private static final int COLOR_TEXT_PRIMARY = Color.parseColor("#F4F6FA");
-    private static final int COLOR_TEXT_SECONDARY = Color.parseColor("#8F98A8");
+    private static final int COLOR_SURFACE = Color.parseColor("#23252A");
+    private static final int COLOR_TEXT_PRIMARY = Color.parseColor("#ECEFF4");
+    private static final int COLOR_TEXT_SECONDARY = Color.parseColor("#B4BAC6");
+    private static final int COLOR_TEXT_MUTED = Color.parseColor("#8A92A1");
     private static final int COLOR_ICON_MUTED = Color.parseColor("#9AA3B5");
-    private static final int COLOR_DANGER = Color.parseColor("#E55353");
+    private static final int COLOR_DANGER = Color.parseColor("#EF5350");
 
     public interface TextInputCallback {
         void onSubmitted(String text);
@@ -82,24 +80,53 @@ public final class ParrotModalHelper {
         return Math.round(value * context.getResources().getDisplayMetrics().density);
     }
 
-    private static GradientDrawable createRoundedRect(int fillColor, float radiusPx, int strokeColor, int strokeWidthPx) {
+    private static GradientDrawable createRoundedRect(int fillColor, float radiusPx) {
         GradientDrawable gd = new GradientDrawable();
         gd.setShape(GradientDrawable.RECTANGLE);
         gd.setColor(fillColor);
         gd.setCornerRadius(radiusPx);
-        if (strokeWidthPx > 0) {
-            gd.setStroke(strokeWidthPx, strokeColor);
-        }
         return gd;
     }
 
-    private static android.graphics.drawable.Drawable createRippleButtonBg(Context context, int fillColor, float radiusPx, int strokeColor, int strokeWidthPx) {
-        GradientDrawable content = createRoundedRect(fillColor, radiusPx, strokeColor, strokeWidthPx);
+    private static Drawable createFlatRipple(Context context, float radiusPx) {
+        GradientDrawable content = createRoundedRect(Color.TRANSPARENT, radiusPx);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            GradientDrawable mask = createRoundedRect(Color.WHITE, radiusPx, Color.TRANSPARENT, 0);
-            return new RippleDrawable(ColorStateList.valueOf(Color.parseColor("#24FFFFFF")), content, mask);
+            GradientDrawable mask = createRoundedRect(Color.WHITE, radiusPx);
+            return new RippleDrawable(ColorStateList.valueOf(Color.parseColor("#22FFFFFF")), content, mask);
         }
         return content;
+    }
+
+    /**
+     * Clean single-line bottom underline drawable in the theme accent color (transparent body).
+     */
+    public static Drawable createUnderlineDrawable(Context context, final int lineColor) {
+        final int lineHeight = Math.max(2, dp(context, 1.5f));
+        final android.graphics.Paint paint = new android.graphics.Paint();
+        paint.setColor(lineColor);
+        paint.setStyle(android.graphics.Paint.Style.FILL);
+        return new Drawable() {
+            @Override
+            public void draw(@androidx.annotation.NonNull android.graphics.Canvas canvas) {
+                android.graphics.Rect b = getBounds();
+                canvas.drawRect(b.left, b.bottom - lineHeight, b.right, b.bottom, paint);
+            }
+
+            @Override
+            public void setAlpha(int alpha) {
+                paint.setAlpha(alpha);
+            }
+
+            @Override
+            public void setColorFilter(@Nullable android.graphics.ColorFilter colorFilter) {
+                paint.setColorFilter(colorFilter);
+            }
+
+            @Override
+            public int getOpacity() {
+                return android.graphics.PixelFormat.TRANSLUCENT;
+            }
+        };
     }
 
     private static Dialog createBaseDialog(Context context, LinearLayout rootCard, boolean cancelable) {
@@ -125,18 +152,20 @@ public final class ParrotModalHelper {
         LinearLayout card = new LinearLayout(context);
         card.setOrientation(LinearLayout.VERTICAL);
         int padH = dp(context, 22);
-        int padTop = dp(context, 22);
-        int padBottom = dp(context, 18);
+        int padTop = dp(context, 20);
+        int padBottom = dp(context, 12);
         card.setPadding(padH, padTop, padH, padBottom);
-        card.setBackground(createRoundedRect(COLOR_SURFACE, dp(context, 20), COLOR_SURFACE_STROKE, dp(context, 1)));
+        card.setBackground(createRoundedRect(COLOR_SURFACE, dp(context, 18)));
         return card;
     }
 
     private static void addHeader(Context context, LinearLayout card, String title, @Nullable String subtitle) {
+        int accent = AccentColorHelper.getAccentColor(context);
+
         TextView txtTitle = new TextView(context);
         txtTitle.setText(title);
-        txtTitle.setTextColor(COLOR_TEXT_PRIMARY);
-        txtTitle.setTextSize(17.5f);
+        txtTitle.setTextColor(accent);
+        txtTitle.setTextSize(18f);
         txtTitle.setTypeface(null, Typeface.BOLD);
         card.addView(txtTitle);
 
@@ -144,29 +173,33 @@ public final class ParrotModalHelper {
             TextView txtSub = new TextView(context);
             txtSub.setText(subtitle);
             txtSub.setTextColor(COLOR_TEXT_SECONDARY);
-            txtSub.setTextSize(13f);
+            txtSub.setTextSize(14f);
             LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            subLp.topMargin = dp(context, 3);
+            subLp.topMargin = dp(context, 6);
             txtSub.setLayoutParams(subLp);
             card.addView(txtSub);
         }
     }
 
-    private static TextView createPillButton(Context context, String label, int bgColor, int textColor, boolean bold) {
+    /**
+     * Borderless uppercase flat text button in theme accent color (e.g., CANCEL / OK).
+     */
+    public static TextView createTextButton(Context context, String label, int textColor) {
         TextView btn = new TextView(context);
-        btn.setText(label);
+        btn.setText(label != null ? label.toUpperCase(Locale.ROOT) : "");
         btn.setTextColor(textColor);
         btn.setTextSize(13.5f);
-        btn.setTypeface(null, bold ? Typeface.BOLD : Typeface.NORMAL);
+        btn.setTypeface(null, Typeface.BOLD);
         btn.setGravity(Gravity.CENTER);
-        btn.setPadding(dp(context, 18), dp(context, 10), dp(context, 18), dp(context, 10));
-        btn.setBackground(createRippleButtonBg(context, bgColor, dp(context, 10), Color.TRANSPARENT, 0));
+        btn.setMinWidth(dp(context, 64));
+        btn.setPadding(dp(context, 14), dp(context, 10), dp(context, 14), dp(context, 10));
+        btn.setBackground(createFlatRipple(context, dp(context, 6)));
         return btn;
     }
 
     /**
-     * Clean text input popup (Create Playlist, Rename Playlist, Save Queue as Playlist).
+     * Minimal text input dialog (Create Playlist, Rename Playlist, Save Queue as Playlist).
      */
     public static void showTextInputDialog(final Context context,
                                            String title,
@@ -178,6 +211,7 @@ public final class ParrotModalHelper {
                                            @Nullable Runnable onNeutralClick,
                                            final TextInputCallback onConfirm) {
         if (!isContextValid(context)) return;
+        int accent = AccentColorHelper.getAccentColor(context);
         LinearLayout card = createDialogCard(context);
 
         addHeader(context, card, title, subtitle);
@@ -185,19 +219,17 @@ public final class ParrotModalHelper {
         final EditText input = new EditText(context);
         LinearLayout.LayoutParams inputLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        inputLp.topMargin = dp(context, 16);
+        inputLp.topMargin = dp(context, 10);
         input.setLayoutParams(inputLp);
         input.setHint(hint);
-        input.setHintTextColor(Color.parseColor("#677082"));
+        input.setHintTextColor(COLOR_TEXT_MUTED);
         input.setTextColor(COLOR_TEXT_PRIMARY);
-        input.setTextSize(15f);
+        input.setTextSize(16f);
         input.setSingleLine(true);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         input.setImeOptions(EditorInfo.IME_ACTION_DONE);
-        int padH = dp(context, 14);
-        int padV = dp(context, 12);
-        input.setPadding(padH, padV, padH, padV);
-        input.setBackground(createRoundedRect(COLOR_INPUT_BG, dp(context, 12), COLOR_INPUT_STROKE, dp(context, 1)));
+        input.setPadding(dp(context, 2), dp(context, 8), dp(context, 2), dp(context, 8));
+        input.setBackground(createUnderlineDrawable(context, accent));
         if (initialText != null && !initialText.isEmpty()) {
             input.setText(initialText);
             input.setSelection(initialText.length());
@@ -206,41 +238,38 @@ public final class ParrotModalHelper {
 
         final Dialog dialog = createBaseDialog(context, card, true);
 
-        if (neutralLabel != null && onNeutralClick != null) {
-            TextView btnNeutral = new TextView(context);
-            LinearLayout.LayoutParams neutralLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            neutralLp.topMargin = dp(context, 12);
-            btnNeutral.setLayoutParams(neutralLp);
-            btnNeutral.setText(neutralLabel);
-            btnNeutral.setTextColor(Color.parseColor("#CFD6E3"));
-            btnNeutral.setTextSize(13f);
-            btnNeutral.setPadding(dp(context, 12), dp(context, 8), dp(context, 12), dp(context, 8));
-            btnNeutral.setBackground(createRippleButtonBg(
-                    context, COLOR_SECONDARY_BTN_BG, dp(context, 10), COLOR_INPUT_STROKE, dp(context, 1)));
-            btnNeutral.setOnClickListener(v -> {
-                dialog.dismiss();
-                onNeutralClick.run();
-            });
-            card.addView(btnNeutral);
-        }
-
         LinearLayout btnRow = new LinearLayout(context);
         btnRow.setOrientation(LinearLayout.HORIZONTAL);
         btnRow.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        rowLp.topMargin = dp(context, 20);
+        rowLp.topMargin = dp(context, 18);
         btnRow.setLayoutParams(rowLp);
 
-        TextView btnCancel = createPillButton(context, "Cancel", COLOR_SECONDARY_BTN_BG, COLOR_TEXT_SECONDARY, false);
+        if (neutralLabel != null && onNeutralClick != null) {
+            TextView btnNeutral = createTextButton(context, neutralLabel, COLOR_TEXT_SECONDARY);
+            LinearLayout.LayoutParams neutralLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            btnNeutral.setLayoutParams(neutralLp);
+            btnNeutral.setOnClickListener(v -> {
+                dialog.dismiss();
+                onNeutralClick.run();
+            });
+            btnRow.addView(btnNeutral);
+
+            View spacer = new View(context);
+            spacer.setLayoutParams(new LinearLayout.LayoutParams(0, 1, 1f));
+            btnRow.addView(spacer);
+        }
+
+        TextView btnCancel = createTextButton(context, "Cancel", accent);
         btnCancel.setOnClickListener(v -> dialog.dismiss());
         btnRow.addView(btnCancel);
 
-        TextView btnConfirm = createPillButton(context, positiveLabel, COLOR_PRIMARY_BTN_BG, COLOR_PRIMARY_BTN_TEXT, true);
+        TextView btnConfirm = createTextButton(context, positiveLabel, accent);
         LinearLayout.LayoutParams confirmLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        confirmLp.setMarginStart(dp(context, 10));
+        confirmLp.setMarginStart(dp(context, 4));
         btnConfirm.setLayoutParams(confirmLp);
 
         final Runnable submitAction = () -> {
@@ -278,12 +307,13 @@ public final class ParrotModalHelper {
     }
 
     /**
-     * Clean "Add to Playlist" modal with a neutral "+ Create New Playlist" action and playlist list.
+     * Minimal "Add to Playlist" dialog with a clean flat "+ New Playlist" row and playlist list.
      */
     public static void showAddToPlaylistDialog(final Context context,
                                                final ArrayList<String> songPaths,
                                                @Nullable final Runnable onPlaylistUpdated) {
         if (!isContextValid(context) || songPaths == null || songPaths.isEmpty()) return;
+        final int accent = AccentColorHelper.getAccentColor(context);
         final PlaylistManager playlistManager = new PlaylistManager(context);
         final ArrayList<String> playlists = playlistManager.getPlaylists();
 
@@ -293,18 +323,15 @@ public final class ParrotModalHelper {
 
         final Dialog dialog = createBaseDialog(context, card, true);
 
-        LinearLayout createBtn = new LinearLayout(context);
-        createBtn.setOrientation(LinearLayout.HORIZONTAL);
-        createBtn.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout createRow = new LinearLayout(context);
+        createRow.setOrientation(LinearLayout.HORIZONTAL);
+        createRow.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams createLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        createLp.topMargin = dp(context, 16);
-        createBtn.setLayoutParams(createLp);
-        int cPadH = dp(context, 14);
-        int cPadV = dp(context, 12);
-        createBtn.setPadding(cPadH, cPadV, cPadH, cPadV);
-        createBtn.setBackground(createRippleButtonBg(
-                context, COLOR_ROW_SELECTED_BG, dp(context, 12), COLOR_INPUT_STROKE, dp(context, 1)));
+        createLp.topMargin = dp(context, 12);
+        createRow.setLayoutParams(createLp);
+        createRow.setPadding(dp(context, 4), dp(context, 12), dp(context, 4), dp(context, 12));
+        createRow.setBackground(createFlatRipple(context, dp(context, 8)));
 
         ImageView addIcon = new ImageView(context);
         int addIconSize = dp(context, 20);
@@ -312,25 +339,25 @@ public final class ParrotModalHelper {
         addIconLp.setMarginEnd(dp(context, 12));
         addIcon.setLayoutParams(addIconLp);
         addIcon.setImageResource(R.drawable.ic_nav_playlist_add);
-        ImageViewCompat.setImageTintList(addIcon, ColorStateList.valueOf(COLOR_TEXT_PRIMARY));
-        createBtn.addView(addIcon);
+        ImageViewCompat.setImageTintList(addIcon, ColorStateList.valueOf(accent));
+        createRow.addView(addIcon);
 
         TextView txtCreate = new TextView(context);
         txtCreate.setText("New Playlist");
-        txtCreate.setTextColor(COLOR_TEXT_PRIMARY);
-        txtCreate.setTextSize(14.5f);
+        txtCreate.setTextColor(accent);
+        txtCreate.setTextSize(15f);
         txtCreate.setTypeface(null, Typeface.BOLD);
-        createBtn.addView(txtCreate);
+        createRow.addView(txtCreate);
 
-        createBtn.setOnClickListener(v -> {
+        createRow.setOnClickListener(v -> {
             dialog.dismiss();
             showTextInputDialog(
                     context,
+                    "Create playlist",
+                    "Playlist name:",
                     "New Playlist",
-                    "Create and add " + sub,
-                    "Playlist name",
                     null,
-                    "Create",
+                    "OK",
                     null,
                     null,
                     name -> {
@@ -343,31 +370,30 @@ public final class ParrotModalHelper {
                     }
             );
         });
-        card.addView(createBtn);
+        card.addView(createRow);
 
         if (playlists.isEmpty()) {
             TextView emptyView = new TextView(context);
             LinearLayout.LayoutParams emptyLp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            emptyLp.topMargin = dp(context, 14);
+            emptyLp.topMargin = dp(context, 8);
             emptyView.setLayoutParams(emptyLp);
             emptyView.setText("No saved playlists yet.");
-            emptyView.setTextColor(COLOR_TEXT_SECONDARY);
+            emptyView.setTextColor(COLOR_TEXT_MUTED);
             emptyView.setTextSize(13.5f);
-            emptyView.setGravity(Gravity.CENTER);
-            emptyView.setPadding(dp(context, 8), dp(context, 10), dp(context, 8), dp(context, 6));
+            emptyView.setPadding(dp(context, 4), dp(context, 8), dp(context, 4), dp(context, 6));
             card.addView(emptyView);
         } else {
             ListView listView = new ListView(context);
             listView.setDivider(null);
-            listView.setDividerHeight(dp(context, 4));
+            listView.setDividerHeight(0);
             listView.setSelector(new ColorDrawable(Color.TRANSPARENT));
 
             int maxVisibleRows = Math.min(playlists.size(), 5);
-            int listHeight = playlists.size() > 5 ? dp(context, maxVisibleRows * 52) : ViewGroup.LayoutParams.WRAP_CONTENT;
+            int listHeight = playlists.size() > 5 ? dp(context, maxVisibleRows * 48) : ViewGroup.LayoutParams.WRAP_CONTENT;
             LinearLayout.LayoutParams listLp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, listHeight);
-            listLp.topMargin = dp(context, 10);
+            listLp.topMargin = dp(context, 4);
             listView.setLayoutParams(listLp);
 
             listView.setAdapter(new BaseAdapter() {
@@ -394,8 +420,8 @@ public final class ParrotModalHelper {
                     LinearLayout row = new LinearLayout(context);
                     row.setOrientation(LinearLayout.HORIZONTAL);
                     row.setGravity(Gravity.CENTER_VERTICAL);
-                    row.setPadding(dp(context, 12), dp(context, 11), dp(context, 12), dp(context, 11));
-                    row.setBackground(createRippleButtonBg(context, Color.TRANSPARENT, dp(context, 10), Color.TRANSPARENT, 0));
+                    row.setPadding(dp(context, 4), dp(context, 12), dp(context, 4), dp(context, 12));
+                    row.setBackground(createFlatRipple(context, dp(context, 8)));
 
                     ImageView icon = new ImageView(context);
                     int iconSize = dp(context, 18);
@@ -410,15 +436,15 @@ public final class ParrotModalHelper {
                     txtName.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
                     txtName.setText(plName);
                     txtName.setTextColor(COLOR_TEXT_PRIMARY);
-                    txtName.setTextSize(14.5f);
+                    txtName.setTextSize(15f);
                     txtName.setSingleLine(true);
                     txtName.setEllipsize(TextUtils.TruncateAt.END);
                     row.addView(txtName);
 
                     TextView txtCount = new TextView(context);
                     txtCount.setText(trackCount + (trackCount == 1 ? " song" : " songs"));
-                    txtCount.setTextColor(COLOR_TEXT_SECONDARY);
-                    txtCount.setTextSize(12f);
+                    txtCount.setTextColor(COLOR_TEXT_MUTED);
+                    txtCount.setTextSize(12.5f);
                     row.addView(txtCount);
 
                     return row;
@@ -442,10 +468,10 @@ public final class ParrotModalHelper {
         btnRow.setGravity(Gravity.END);
         LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        rowLp.topMargin = dp(context, 14);
+        rowLp.topMargin = dp(context, 10);
         btnRow.setLayoutParams(rowLp);
 
-        TextView btnCancel = createPillButton(context, "Cancel", COLOR_SECONDARY_BTN_BG, COLOR_TEXT_SECONDARY, false);
+        TextView btnCancel = createTextButton(context, "Cancel", accent);
         btnCancel.setOnClickListener(v -> dialog.dismiss());
         btnRow.addView(btnCancel);
         card.addView(btnRow);
@@ -454,7 +480,7 @@ public final class ParrotModalHelper {
     }
 
     /**
-     * Clean confirmation or information dialog.
+     * Minimal confirmation or information dialog.
      */
     public static void showConfirmDialog(Context context,
                                          String title,
@@ -466,6 +492,7 @@ public final class ParrotModalHelper {
                                          @Nullable Runnable onNegative,
                                          @Nullable DialogInterface.OnCancelListener onCancel) {
         if (!isContextValid(context)) return;
+        int accent = AccentColorHelper.getAccentColor(context);
         LinearLayout card = createDialogCard(context);
 
         addHeader(context, card, title, null);
@@ -478,8 +505,8 @@ public final class ParrotModalHelper {
 
         TextView txtMsg = new TextView(context);
         txtMsg.setText(message);
-        txtMsg.setTextColor(Color.parseColor("#CFD6E3"));
-        txtMsg.setTextSize(14f);
+        txtMsg.setTextColor(COLOR_TEXT_SECONDARY);
+        txtMsg.setTextSize(14.5f);
         txtMsg.setLineSpacing(dp(context, 3), 1.0f);
         scrollView.addView(txtMsg);
         card.addView(scrollView);
@@ -494,11 +521,11 @@ public final class ParrotModalHelper {
         btnRow.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        rowLp.topMargin = dp(context, 18);
+        rowLp.topMargin = dp(context, 16);
         btnRow.setLayoutParams(rowLp);
 
         if (negativeLabel != null && !negativeLabel.isEmpty()) {
-            TextView btnNeg = createPillButton(context, negativeLabel, COLOR_SECONDARY_BTN_BG, COLOR_TEXT_SECONDARY, false);
+            TextView btnNeg = createTextButton(context, negativeLabel, accent);
             btnNeg.setOnClickListener(v -> {
                 dialog.dismiss();
                 if (onNegative != null) onNegative.run();
@@ -506,13 +533,12 @@ public final class ParrotModalHelper {
             btnRow.addView(btnNeg);
         }
 
-        int primaryBg = isDestructive ? COLOR_DANGER : COLOR_PRIMARY_BTN_BG;
-        int primaryText = isDestructive ? Color.WHITE : COLOR_PRIMARY_BTN_TEXT;
-        TextView btnPos = createPillButton(context, positiveLabel, primaryBg, primaryText, true);
+        int primaryText = isDestructive ? COLOR_DANGER : accent;
+        TextView btnPos = createTextButton(context, positiveLabel, primaryText);
         LinearLayout.LayoutParams posLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         if (negativeLabel != null && !negativeLabel.isEmpty()) {
-            posLp.setMarginStart(dp(context, 10));
+            posLp.setMarginStart(dp(context, 4));
         }
         btnPos.setLayoutParams(posLp);
         btnPos.setOnClickListener(v -> {
@@ -526,7 +552,7 @@ public final class ParrotModalHelper {
     }
 
     /**
-     * Clean, flat single-choice / action-sheet dialog with a simple minimal checkmark tick.
+     * Minimal flat single-choice / action-sheet dialog with theme-colored selected text & tick.
      */
     public static void showSingleChoiceDialog(final Context context,
                                               String title,
@@ -534,6 +560,7 @@ public final class ParrotModalHelper {
                                               final int selectedIndex,
                                               final ItemClickCallback callback) {
         if (!isContextValid(context) || items == null || items.length == 0) return;
+        final int accent = AccentColorHelper.getAccentColor(context);
         LinearLayout card = createDialogCard(context);
 
         addHeader(context, card, title, null);
@@ -542,13 +569,13 @@ public final class ParrotModalHelper {
 
         ListView listView = new ListView(context);
         listView.setDivider(null);
-        listView.setDividerHeight(dp(context, 2));
+        listView.setDividerHeight(0);
         listView.setSelector(new ColorDrawable(Color.TRANSPARENT));
 
         int maxHeight = items.length > 7 ? dp(context, 336) : ViewGroup.LayoutParams.WRAP_CONTENT;
         LinearLayout.LayoutParams listLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, maxHeight);
-        listLp.topMargin = dp(context, 12);
+        listLp.topMargin = dp(context, 10);
         listView.setLayoutParams(listLp);
 
         listView.setAdapter(new BaseAdapter() {
@@ -571,25 +598,23 @@ public final class ParrotModalHelper {
             public View getView(int position, View convertView, ViewGroup parent) {
                 boolean isSelected = (position == selectedIndex);
                 String text = items[position];
-                boolean isDestructiveItem = text != null && text.toLowerCase().contains("delete");
+                boolean isDestructiveItem = text != null && text.toLowerCase(Locale.ROOT).contains("delete");
 
                 LinearLayout row = new LinearLayout(context);
                 row.setOrientation(LinearLayout.HORIZONTAL);
                 row.setGravity(Gravity.CENTER_VERTICAL);
-                row.setPadding(dp(context, 12), dp(context, 12), dp(context, 12), dp(context, 12));
-
-                int rowBg = isSelected ? COLOR_ROW_SELECTED_BG : Color.TRANSPARENT;
-                row.setBackground(createRippleButtonBg(context, rowBg, dp(context, 10), Color.TRANSPARENT, 0));
+                row.setPadding(dp(context, 4), dp(context, 13), dp(context, 4), dp(context, 13));
+                row.setBackground(createFlatRipple(context, dp(context, 8)));
 
                 TextView label = new TextView(context);
                 label.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
                 label.setText(text);
-                label.setTextSize(14.5f);
+                label.setTextSize(15f);
                 if (isDestructiveItem) {
                     label.setTextColor(COLOR_DANGER);
                     label.setTypeface(null, Typeface.BOLD);
                 } else {
-                    label.setTextColor(isSelected ? Color.WHITE : Color.parseColor("#CFD6E3"));
+                    label.setTextColor(isSelected ? accent : COLOR_TEXT_PRIMARY);
                     label.setTypeface(null, isSelected ? Typeface.BOLD : Typeface.NORMAL);
                 }
                 row.addView(label);
@@ -599,7 +624,7 @@ public final class ParrotModalHelper {
                     int size = dp(context, 18);
                     check.setLayoutParams(new LinearLayout.LayoutParams(size, size));
                     check.setImageResource(R.drawable.ic_check_simple);
-                    ImageViewCompat.setImageTintList(check, ColorStateList.valueOf(AccentColorHelper.getAccentColor(context)));
+                    ImageViewCompat.setImageTintList(check, ColorStateList.valueOf(accent));
                     row.addView(check);
                 }
 
@@ -620,10 +645,10 @@ public final class ParrotModalHelper {
         btnRow.setGravity(Gravity.END);
         LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        rowLp.topMargin = dp(context, 12);
+        rowLp.topMargin = dp(context, 8);
         btnRow.setLayoutParams(rowLp);
 
-        TextView btnCancel = createPillButton(context, "Cancel", COLOR_SECONDARY_BTN_BG, COLOR_TEXT_SECONDARY, false);
+        TextView btnCancel = createTextButton(context, "Cancel", accent);
         btnCancel.setOnClickListener(v -> dialog.dismiss());
         btnRow.addView(btnCancel);
         card.addView(btnRow);
@@ -632,13 +657,14 @@ public final class ParrotModalHelper {
     }
 
     /**
-     * Clean custom adapter list dialog (e.g., Accent Color picker).
+     * Minimal custom adapter list dialog (e.g., Accent Color picker).
      */
     public static void showCustomAdapterDialog(Context context,
                                                String title,
                                                ListAdapter adapter,
                                                ItemClickCallback callback) {
         if (!isContextValid(context) || adapter == null) return;
+        int accent = AccentColorHelper.getAccentColor(context);
         LinearLayout card = createDialogCard(context);
         addHeader(context, card, title, null);
 
@@ -646,10 +672,10 @@ public final class ParrotModalHelper {
 
         ListView listView = new ListView(context);
         listView.setDivider(null);
-        listView.setDividerHeight(dp(context, 2));
+        listView.setDividerHeight(0);
         LinearLayout.LayoutParams listLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        listLp.topMargin = dp(context, 12);
+        listLp.topMargin = dp(context, 10);
         listView.setLayoutParams(listLp);
         listView.setAdapter(adapter);
         listView.setOnItemClickListener((parent, view, position, id) -> {
@@ -665,10 +691,10 @@ public final class ParrotModalHelper {
         btnRow.setGravity(Gravity.END);
         LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        rowLp.topMargin = dp(context, 12);
+        rowLp.topMargin = dp(context, 8);
         btnRow.setLayoutParams(rowLp);
 
-        TextView btnCancel = createPillButton(context, "Cancel", COLOR_SECONDARY_BTN_BG, COLOR_TEXT_SECONDARY, false);
+        TextView btnCancel = createTextButton(context, "Cancel", accent);
         btnCancel.setOnClickListener(v -> dialog.dismiss());
         btnRow.addView(btnCancel);
         card.addView(btnRow);
@@ -677,8 +703,8 @@ public final class ParrotModalHelper {
     }
 
     /**
-     * Clean multi-choice dialog (Music Folders, Import from Folder, Select Songs to Add)
-     * with minimal simple checkmark ticks.
+     * Minimal multi-choice dialog (Music Folders, Import from Folder, Select Songs to Add)
+     * with flat rows and theme-colored text + simple checkmark ticks.
      */
     public static void showMultiChoiceDialog(final Context context,
                                              String title,
@@ -690,6 +716,7 @@ public final class ParrotModalHelper {
                                              boolean cancelable,
                                              final MultiChoiceCallback onConfirm) {
         if (!isContextValid(context) || labels == null || checkedItems == null) return;
+        final int accent = AccentColorHelper.getAccentColor(context);
         LinearLayout card = createDialogCard(context);
 
         addHeader(context, card, title, null);
@@ -698,7 +725,7 @@ public final class ParrotModalHelper {
 
         ListView listView = new ListView(context);
         listView.setDivider(null);
-        listView.setDividerHeight(dp(context, 4));
+        listView.setDividerHeight(0);
         listView.setSelector(new ColorDrawable(Color.TRANSPARENT));
 
         DisplayMetrics dm = context.getResources().getDisplayMetrics();
@@ -706,7 +733,7 @@ public final class ParrotModalHelper {
         int listHeight = labels.length > 5 ? maxListHeight : ViewGroup.LayoutParams.WRAP_CONTENT;
         LinearLayout.LayoutParams listLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, listHeight);
-        listLp.topMargin = dp(context, 12);
+        listLp.topMargin = dp(context, 10);
         listView.setLayoutParams(listLp);
 
         final BaseAdapter multiAdapter = new BaseAdapter() {
@@ -740,10 +767,8 @@ public final class ParrotModalHelper {
                 LinearLayout row = new LinearLayout(context);
                 row.setOrientation(LinearLayout.HORIZONTAL);
                 row.setGravity(Gravity.CENTER_VERTICAL);
-                row.setPadding(dp(context, 12), dp(context, 10), dp(context, 12), dp(context, 10));
-
-                int bg = isChecked ? COLOR_ROW_SELECTED_BG : Color.TRANSPARENT;
-                row.setBackground(createRippleButtonBg(context, bg, dp(context, 10), Color.TRANSPARENT, 0));
+                row.setPadding(dp(context, 4), dp(context, 11), dp(context, 4), dp(context, 11));
+                row.setBackground(createFlatRipple(context, dp(context, 8)));
 
                 LinearLayout textCol = new LinearLayout(context);
                 textCol.setOrientation(LinearLayout.VERTICAL);
@@ -751,8 +776,8 @@ public final class ParrotModalHelper {
 
                 TextView txtPrimary = new TextView(context);
                 txtPrimary.setText(primaryText);
-                txtPrimary.setTextColor(isChecked ? Color.WHITE : Color.parseColor("#CFD6E3"));
-                txtPrimary.setTextSize(14f);
+                txtPrimary.setTextColor(isChecked ? accent : COLOR_TEXT_PRIMARY);
+                txtPrimary.setTextSize(14.5f);
                 txtPrimary.setTypeface(null, isChecked ? Typeface.BOLD : Typeface.NORMAL);
                 txtPrimary.setSingleLine(true);
                 txtPrimary.setEllipsize(TextUtils.TruncateAt.END);
@@ -761,7 +786,7 @@ public final class ParrotModalHelper {
                 if (secondaryText != null && !secondaryText.isEmpty()) {
                     TextView txtSecondary = new TextView(context);
                     txtSecondary.setText(secondaryText);
-                    txtSecondary.setTextColor(COLOR_TEXT_SECONDARY);
+                    txtSecondary.setTextColor(COLOR_TEXT_MUTED);
                     txtSecondary.setTextSize(12f);
                     txtSecondary.setSingleLine(true);
                     txtSecondary.setEllipsize(TextUtils.TruncateAt.MIDDLE);
@@ -777,11 +802,11 @@ public final class ParrotModalHelper {
                 check.setLayoutParams(checkLp);
                 if (isChecked) {
                     check.setImageResource(R.drawable.ic_check_simple);
-                    ImageViewCompat.setImageTintList(check, ColorStateList.valueOf(AccentColorHelper.getAccentColor(context)));
+                    ImageViewCompat.setImageTintList(check, ColorStateList.valueOf(accent));
                     check.setAlpha(1f);
                 } else {
                     check.setImageResource(R.drawable.ic_check_circle_outline);
-                    ImageViewCompat.setImageTintList(check, ColorStateList.valueOf(Color.parseColor("#3D4454")));
+                    ImageViewCompat.setImageTintList(check, ColorStateList.valueOf(Color.parseColor("#454C5C")));
                     check.setAlpha(0.75f);
                 }
                 row.addView(check);
@@ -797,44 +822,38 @@ public final class ParrotModalHelper {
         });
         card.addView(listView);
 
-        if (neutralLabel != null && onNeutral != null) {
-            TextView btnNeutral = new TextView(context);
-            LinearLayout.LayoutParams neutralLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            neutralLp.topMargin = dp(context, 12);
-            btnNeutral.setLayoutParams(neutralLp);
-            btnNeutral.setText(neutralLabel);
-            btnNeutral.setTextColor(Color.parseColor("#CFD6E3"));
-            btnNeutral.setTextSize(13f);
-            btnNeutral.setPadding(dp(context, 12), dp(context, 8), dp(context, 12), dp(context, 8));
-            btnNeutral.setBackground(createRippleButtonBg(
-                    context, COLOR_SECONDARY_BTN_BG, dp(context, 10), COLOR_INPUT_STROKE, dp(context, 1)));
-            btnNeutral.setOnClickListener(v -> {
-                dialog.dismiss();
-                onNeutral.run();
-            });
-            card.addView(btnNeutral);
-        }
-
         LinearLayout btnRow = new LinearLayout(context);
         btnRow.setOrientation(LinearLayout.HORIZONTAL);
         btnRow.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        rowLp.topMargin = dp(context, 16);
+        rowLp.topMargin = dp(context, 12);
         btnRow.setLayoutParams(rowLp);
 
+        if (neutralLabel != null && onNeutral != null) {
+            TextView btnNeutral = createTextButton(context, neutralLabel, COLOR_TEXT_SECONDARY);
+            btnNeutral.setOnClickListener(v -> {
+                dialog.dismiss();
+                onNeutral.run();
+            });
+            btnRow.addView(btnNeutral);
+
+            View spacer = new View(context);
+            spacer.setLayoutParams(new LinearLayout.LayoutParams(0, 1, 1f));
+            btnRow.addView(spacer);
+        }
+
         if (cancelable) {
-            TextView btnCancel = createPillButton(context, "Cancel", COLOR_SECONDARY_BTN_BG, COLOR_TEXT_SECONDARY, false);
+            TextView btnCancel = createTextButton(context, "Cancel", accent);
             btnCancel.setOnClickListener(v -> dialog.dismiss());
             btnRow.addView(btnCancel);
         }
 
-        TextView btnConfirm = createPillButton(context, positiveLabel, COLOR_PRIMARY_BTN_BG, COLOR_PRIMARY_BTN_TEXT, true);
+        TextView btnConfirm = createTextButton(context, positiveLabel, accent);
         LinearLayout.LayoutParams confirmLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         if (cancelable) {
-            confirmLp.setMarginStart(dp(context, 10));
+            confirmLp.setMarginStart(dp(context, 4));
         }
         btnConfirm.setLayoutParams(confirmLp);
         btnConfirm.setOnClickListener(v -> {

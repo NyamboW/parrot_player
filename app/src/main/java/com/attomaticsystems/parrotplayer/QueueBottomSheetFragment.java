@@ -64,7 +64,7 @@ public class QueueBottomSheetFragment extends BottomSheetDialogFragment {
         btnClearQueue = view.findViewById(R.id.btnClearQueue);
         btnSaveQueueAsPlaylist = view.findViewById(R.id.btnSaveQueueAsPlaylist);
 
-        btnClearQueue.setTextColor(Color.parseColor("#CFD6E3"));
+        btnClearQueue.setTextColor(AccentColorHelper.getAccentColor(requireContext()));
 
         btnClearQueue.setOnClickListener(v -> {
             if (isBound && musicService != null) {

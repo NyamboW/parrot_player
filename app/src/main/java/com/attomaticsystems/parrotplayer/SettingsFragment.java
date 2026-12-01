@@ -203,9 +203,9 @@ public class SettingsFragment extends Fragment {
         int neutralValue = Color.parseColor("#E6EAF2");
         ColorStateList neutralIconList = ColorStateList.valueOf(Color.parseColor("#B0B8C7"));
 
-        if (headerPlaybackTiming != null) headerPlaybackTiming.setTextColor(mutedHeader);
-        if (headerAudioHeadset != null) headerAudioHeadset.setTextColor(mutedHeader);
-        if (headerLibraryDisplay != null) headerLibraryDisplay.setTextColor(mutedHeader);
+        if (headerPlaybackTiming != null) headerPlaybackTiming.setTextColor(accent);
+        if (headerAudioHeadset != null) headerAudioHeadset.setTextColor(accent);
+        if (headerLibraryDisplay != null) headerLibraryDisplay.setTextColor(accent);
 
         ImageView[] icons = new ImageView[]{
                 iconSleepTimer, iconPlaybackSpeed, iconCrossfade, iconSkipSilence,

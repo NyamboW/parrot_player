@@ -524,12 +524,12 @@ public class ParrotEqualizerDialogFragment extends BottomSheetDialogFragment {
             TextView chip = presetChipViews.get(i);
             boolean selected = (i == selectedPresetIndex);
             chip.setTypeface(null, selected ? Typeface.BOLD : Typeface.NORMAL);
-            chip.setTextColor(selected ? Color.WHITE : Color.parseColor("#9AA3B2"));
+            chip.setTextColor(selected ? accent : Color.parseColor("#9AA3B2"));
             chip.setBackground(AccentColorHelper.createRoundedRect(
-                    selected ? Color.parseColor("#252B38") : Color.parseColor("#161A22"),
-                    selected ? Color.parseColor("#434C60") : Color.parseColor("#242A36"),
-                    (int) (1 * density),
-                    16f * density
+                    selected ? Color.parseColor("#232732") : Color.TRANSPARENT,
+                    Color.TRANSPARENT,
+                    0,
+                    14f * density
             ));
         }
     }
@@ -750,11 +750,11 @@ public class ParrotEqualizerDialogFragment extends BottomSheetDialogFragment {
             TextView chip = reverbChipViews.get(i);
             boolean selected = (i == selectedReverbPreset);
             chip.setTypeface(null, selected ? Typeface.BOLD : Typeface.NORMAL);
-            chip.setTextColor(selected ? Color.WHITE : Color.parseColor("#9AA3B2"));
+            chip.setTextColor(selected ? accent : Color.parseColor("#9AA3B2"));
             chip.setBackground(AccentColorHelper.createRoundedRect(
-                    selected ? Color.parseColor("#252B38") : Color.parseColor("#161A22"),
-                    selected ? Color.parseColor("#434C60") : Color.parseColor("#242A36"),
-                    (int) (1 * density),
+                    selected ? Color.parseColor("#232732") : Color.TRANSPARENT,
+                    Color.TRANSPARENT,
+                    0,
                     14f * density
             ));
         }

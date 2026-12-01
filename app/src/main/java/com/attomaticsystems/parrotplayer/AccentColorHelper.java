@@ -166,7 +166,7 @@ public final class AccentColorHelper {
                 label.setLayoutParams(textParams);
                 label.setText(PRESET_NAMES[position]);
                 label.setTextSize(15f);
-                label.setTextColor(isSelected ? Color.WHITE : Color.parseColor("#D5DAE3"));
+                label.setTextColor(isSelected ? swatchColor : Color.parseColor("#ECEFF4"));
                 label.setTypeface(null, isSelected ? Typeface.BOLD : Typeface.NORMAL);
                 row.addView(label);
 
@@ -175,7 +175,7 @@ public final class AccentColorHelper {
                     int iconSize = (int) (18 * density);
                     check.setLayoutParams(new LinearLayout.LayoutParams(iconSize, iconSize));
                     check.setImageResource(R.drawable.ic_check_simple);
-                    check.setImageTintList(ColorStateList.valueOf(Color.WHITE));
+                    check.setImageTintList(ColorStateList.valueOf(swatchColor));
                     row.addView(check);
                 }
 
