@@ -280,7 +280,7 @@ public class PlayerActivity extends AppCompatActivity {
         mySongs = getIntent().getStringArrayListExtra("songs");
         position = getIntent().getIntExtra("pos", 0);
 
-        if (mySongs != null && !mySongs.isEmpty()) {
+        if (savedInstanceState == null && mySongs != null && !mySongs.isEmpty()) {
             if (position >= 0 && position < mySongs.size()) {
                 String initialSongPath = mySongs.get(position);
                 imgView.setTag(initialSongPath);
@@ -1212,11 +1212,26 @@ public class PlayerActivity extends AppCompatActivity {
             }
         };
 
-        sheet.setContentView(root);
+        androidx.core.widget.NestedScrollView sheetScroll = new androidx.core.widget.NestedScrollView(this);
+        sheetScroll.setFillViewport(true);
+        sheetScroll.addView(root);
+        sheet.setContentView(sheetScroll);
         sheet.setOnShowListener(dialogInterface -> {
-            View bottomSheetInternal = sheet.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+            android.widget.FrameLayout bottomSheetInternal = sheet.findViewById(
+                    com.google.android.material.R.id.design_bottom_sheet);
             if (bottomSheetInternal != null) {
                 bottomSheetInternal.setBackgroundColor(Color.TRANSPARENT);
+                int maxSheetWidth = getResources().getDimensionPixelSize(R.dimen.sheet_max_width);
+                int screenWidth = getResources().getDisplayMetrics().widthPixels;
+                if (screenWidth > maxSheetWidth) {
+                    ViewGroup.LayoutParams lp = bottomSheetInternal.getLayoutParams();
+                    lp.width = maxSheetWidth;
+                    bottomSheetInternal.setLayoutParams(lp);
+                }
+                com.google.android.material.bottomsheet.BottomSheetBehavior<android.widget.FrameLayout> behavior =
+                        com.google.android.material.bottomsheet.BottomSheetBehavior.from(bottomSheetInternal);
+                behavior.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED);
+                behavior.setSkipCollapsed(true);
             }
             handler.postDelayed(sheetTicker, 500L);
         });

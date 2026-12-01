@@ -144,7 +144,7 @@
     <!-- AIMP-STYLE CUSTOM SIDE DRAWER -->
     <LinearLayout
         android:id="@+id/navigationView"
-        android:layout_width="300dp"
+        android:layout_width="@dimen/drawer_width"
         android:layout_height="match_parent"
         android:layout_gravity="start"
         android:background="#181A1D"

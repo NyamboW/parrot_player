@@ -19,7 +19,9 @@
             android:clipToPadding="false"
             android:divider="@android:color/transparent"
             android:dividerHeight="0dp"
+            android:paddingStart="@dimen/content_horizontal_padding"
             android:paddingTop="4dp"
+            android:paddingEnd="@dimen/content_horizontal_padding"
             android:paddingBottom="84dp"
             android:scrollbars="none" />
 

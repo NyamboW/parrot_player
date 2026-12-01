@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <integer name="album_grid_columns">2</integer>
+    <dimen name="content_horizontal_padding">0dp</dimen>
+    <dimen name="grid_horizontal_padding">12dp</dimen>
+    <dimen name="drawer_width">300dp</dimen>
+    <dimen name="sheet_max_width">560dp</dimen>
+</resources>

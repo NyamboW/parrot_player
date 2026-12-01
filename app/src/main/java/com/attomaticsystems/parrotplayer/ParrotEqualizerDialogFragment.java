@@ -109,6 +109,13 @@ public class ParrotEqualizerDialogFragment extends BottomSheetDialogFragment {
                     com.google.android.material.R.id.design_bottom_sheet);
             if (bottomSheet != null) {
                 bottomSheet.setBackgroundColor(Color.TRANSPARENT);
+                int maxSheetWidth = getResources().getDimensionPixelSize(R.dimen.sheet_max_width);
+                int screenWidth = getResources().getDisplayMetrics().widthPixels;
+                if (screenWidth > maxSheetWidth) {
+                    ViewGroup.LayoutParams lp = bottomSheet.getLayoutParams();
+                    lp.width = maxSheetWidth;
+                    bottomSheet.setLayoutParams(lp);
+                }
                 BottomSheetBehavior<FrameLayout> behavior = BottomSheetBehavior.from(bottomSheet);
                 behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
                 behavior.setSkipCollapsed(true);

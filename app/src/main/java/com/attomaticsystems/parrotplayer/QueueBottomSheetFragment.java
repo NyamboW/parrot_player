@@ -272,6 +272,30 @@ public class QueueBottomSheetFragment extends BottomSheetDialogFragment {
     }
 
     @Override
+    public android.app.Dialog onCreateDialog(Bundle savedInstanceState) {
+        com.google.android.material.bottomsheet.BottomSheetDialog dialog =
+                (com.google.android.material.bottomsheet.BottomSheetDialog) super.onCreateDialog(savedInstanceState);
+        dialog.setOnShowListener(d -> {
+            FrameLayout bottomSheet = dialog.findViewById(
+                    com.google.android.material.R.id.design_bottom_sheet);
+            if (bottomSheet != null && isAdded()) {
+                int maxSheetWidth = getResources().getDimensionPixelSize(R.dimen.sheet_max_width);
+                int screenWidth = getResources().getDisplayMetrics().widthPixels;
+                if (screenWidth > maxSheetWidth) {
+                    ViewGroup.LayoutParams lp = bottomSheet.getLayoutParams();
+                    lp.width = maxSheetWidth;
+                    bottomSheet.setLayoutParams(lp);
+                }
+                com.google.android.material.bottomsheet.BottomSheetBehavior<FrameLayout> behavior =
+                        com.google.android.material.bottomsheet.BottomSheetBehavior.from(bottomSheet);
+                behavior.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED);
+                behavior.setSkipCollapsed(true);
+            }
+        });
+        return dialog;
+    }
+
+    @Override
     public int getTheme() {
         return com.google.android.material.R.style.Theme_Design_BottomSheetDialog;
     }
