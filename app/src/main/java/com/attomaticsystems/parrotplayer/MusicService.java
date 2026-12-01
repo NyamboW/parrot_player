@@ -1152,11 +1152,14 @@ public class MusicService extends Service {
         PendingIntent contentIntent = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         Bitmap icon = AlbumArtLoader.getInstance().getBestCachedArt(songPath);
+        if (icon == null) {
+            icon = getDefaultParrotArtBitmap();
+        }
         boolean isPlayingState = (playPauseBtn == R.drawable.ic_pause);
         String subText = String.format(Locale.US, "%d/%d", getPlayOrderNumber(), mySongs.size());
 
         Notification notification = new NotificationCompat.Builder(this, ApplicationClass.CHANNEL_ID_1)
-                .setSmallIcon(R.drawable.ic_music)
+                .setSmallIcon(R.drawable.ic_parrot_notif)
                 .setLargeIcon(icon)
                 .setContentTitle(songName)
                 .setContentText(contentText)
@@ -1278,6 +1281,9 @@ public class MusicService extends Service {
         final String songPath = mySongs.get(this.position);
         String songName = getFileName(songPath);
         Bitmap icon = AlbumArtLoader.getInstance().getBestCachedArt(songPath);
+        if (icon == null) {
+            icon = getDefaultParrotArtBitmap();
+        }
         TrackMetadataHelper.TrackInfo cachedInfo = TrackMetadataHelper.getCached(songPath);
 
         MediaMetadataCompat.Builder metadataBuilder = new MediaMetadataCompat.Builder()
@@ -1325,11 +1331,23 @@ public class MusicService extends Service {
         });
     }
 
+    private Bitmap defaultParrotArtBitmap;
+
+    private Bitmap getDefaultParrotArtBitmap() {
+        if (defaultParrotArtBitmap == null || defaultParrotArtBitmap.isRecycled()) {
+            try {
+                defaultParrotArtBitmap = android.graphics.BitmapFactory.decodeResource(
+                        getResources(), R.drawable.ic_parrot_art_placeholder);
+            } catch (Exception ignored) {}
+        }
+        return defaultParrotArtBitmap;
+    }
+
     private void stopEmptyForegroundActionSafely() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             try {
                 Notification placeholder = new NotificationCompat.Builder(this, ApplicationClass.CHANNEL_ID_1)
-                        .setSmallIcon(R.drawable.ic_music)
+                        .setSmallIcon(R.drawable.ic_parrot_notif)
                         .setContentTitle("Parrot Audio Player")
                         .setContentText("No music queued")
                         .setPriority(NotificationCompat.PRIORITY_LOW)

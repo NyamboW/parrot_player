@@ -129,9 +129,8 @@ public class PlayerWidgetProvider extends AppWidgetProvider {
     }
 
     private static void applyPlaceholderArt(Context context, RemoteViews views) {
-        int pad = Math.round(13f * context.getResources().getDisplayMetrics().density);
-        views.setViewPadding(R.id.widgetAlbumArt, pad, pad, pad, pad);
-        views.setInt(R.id.widgetAlbumArt, "setColorFilter", Color.parseColor("#8A93A2"));
+        views.setViewPadding(R.id.widgetAlbumArt, 0, 0, 0, 0);
+        views.setInt(R.id.widgetAlbumArt, "setColorFilter", 0);
         views.setImageViewResource(R.id.widgetAlbumArt, R.drawable.ic_music);
     }
 

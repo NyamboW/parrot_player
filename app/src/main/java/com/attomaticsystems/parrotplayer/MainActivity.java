@@ -786,11 +786,9 @@ public class MainActivity extends AppCompatActivity implements AutoHideScrollHel
         if (imgMiniMusic == null)
             return;
         miniHasActualArt = false;
-        int pad = (int) (10 * getResources().getDisplayMetrics().density);
-        imgMiniMusic.setPadding(pad, pad, pad, pad);
+        imgMiniMusic.setPadding(0, 0, 0, 0);
+        ImageViewCompat.setImageTintList(imgMiniMusic, null);
         imgMiniMusic.setImageResource(R.drawable.ic_music);
-        ImageViewCompat.setImageTintList(imgMiniMusic,
-                ColorStateList.valueOf(AccentColorHelper.getAccentColor(this)));
     }
 
     @SuppressLint("ClickableViewAccessibility")
