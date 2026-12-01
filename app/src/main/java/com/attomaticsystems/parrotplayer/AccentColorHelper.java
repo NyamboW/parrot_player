@@ -172,10 +172,10 @@ public final class AccentColorHelper {
 
                 if (isSelected) {
                     ImageView check = new ImageView(context);
-                    int iconSize = (int) (20 * density);
+                    int iconSize = (int) (18 * density);
                     check.setLayoutParams(new LinearLayout.LayoutParams(iconSize, iconSize));
-                    check.setImageResource(R.drawable.ic_check_circle_filled);
-                    check.setImageTintList(ColorStateList.valueOf(swatchColor));
+                    check.setImageResource(R.drawable.ic_check_simple);
+                    check.setImageTintList(ColorStateList.valueOf(Color.WHITE));
                     row.addView(check);
                 }
 

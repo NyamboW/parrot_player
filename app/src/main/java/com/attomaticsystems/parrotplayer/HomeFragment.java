@@ -135,8 +135,7 @@ public class HomeFragment extends Fragment {
 
     private void applyAccentColor() {
         if (!isAdded() || tabLayout == null) return;
-        int accent = AccentColorHelper.getAccentColor(requireContext());
-        tabLayout.setSelectedTabIndicatorColor(AccentColorHelper.withAlpha(accent, 0x3A));
+        tabLayout.setSelectedTabIndicatorColor(android.graphics.Color.parseColor("#232834"));
     }
 
     private class HomePagerAdapter extends FragmentStateAdapter {

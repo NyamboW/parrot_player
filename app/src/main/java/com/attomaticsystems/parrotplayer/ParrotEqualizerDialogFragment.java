@@ -220,10 +220,10 @@ public class ParrotEqualizerDialogFragment extends BottomSheetDialogFragment {
                     ? ("Auto: " + ("headset_".equals(pfx) ? "Headset / BT" : "Speaker"))
                     : "Profile: Global";
             btnEqOutputProfile.setText(label);
-            btnEqOutputProfile.setTextColor(autoProfile ? accent : Color.parseColor("#D5DCE6"));
+            btnEqOutputProfile.setTextColor(autoProfile ? Color.WHITE : Color.parseColor("#9AA3B2"));
             btnEqOutputProfile.setBackground(AccentColorHelper.createRoundedRect(
-                    autoProfile ? AccentColorHelper.withAlpha(accent, 0x24) : Color.parseColor("#161A22"),
-                    autoProfile ? AccentColorHelper.withAlpha(accent, 0x66) : Color.parseColor("#242A36"),
+                    autoProfile ? Color.parseColor("#252B38") : Color.parseColor("#161A22"),
+                    autoProfile ? Color.parseColor("#434C60") : Color.parseColor("#242A36"),
                     (int) (1 * density),
                     12f * density
             ));
@@ -231,10 +231,10 @@ public class ParrotEqualizerDialogFragment extends BottomSheetDialogFragment {
 
         if (btnEqLimiterToggle != null) {
             btnEqLimiterToggle.setText(limiterOn ? "Anti-Clip Limiter: ON" : "Anti-Clip Limiter: OFF");
-            btnEqLimiterToggle.setTextColor(limiterOn ? accent : Color.parseColor("#9AA3B2"));
+            btnEqLimiterToggle.setTextColor(limiterOn ? Color.WHITE : Color.parseColor("#9AA3B2"));
             btnEqLimiterToggle.setBackground(AccentColorHelper.createRoundedRect(
-                    limiterOn ? AccentColorHelper.withAlpha(accent, 0x24) : Color.parseColor("#161A22"),
-                    limiterOn ? AccentColorHelper.withAlpha(accent, 0x66) : Color.parseColor("#242A36"),
+                    limiterOn ? Color.parseColor("#252B38") : Color.parseColor("#161A22"),
+                    limiterOn ? Color.parseColor("#434C60") : Color.parseColor("#242A36"),
                     (int) (1 * density),
                     12f * density
             ));
@@ -323,13 +323,13 @@ public class ParrotEqualizerDialogFragment extends BottomSheetDialogFragment {
 
     private void styleAccentControls(int accent) {
         if (txtEqPresetsHeader != null) {
-            txtEqPresetsHeader.setTextColor(accent);
+            txtEqPresetsHeader.setTextColor(Color.parseColor("#8A93A2"));
         }
         if (txtLoudnessValue != null) {
-            txtLoudnessValue.setTextColor(accent);
+            txtLoudnessValue.setTextColor(Color.parseColor("#E6EAF2"));
         }
         if (txtBassValue != null) {
-            txtBassValue.setTextColor(accent);
+            txtBassValue.setTextColor(Color.parseColor("#E6EAF2"));
         }
         SeekBar[] globalSliders = new SeekBar[]{seekPreamp, seekLoudness, seekBassBoost, seekStereoBalance};
         for (SeekBar sb : globalSliders) {
@@ -469,10 +469,10 @@ public class ParrotEqualizerDialogFragment extends BottomSheetDialogFragment {
             txtBalanceValue.setTextColor(Color.parseColor("#8A93A2"));
         } else if (balance < 0) {
             txtBalanceValue.setText("L " + Math.abs(balance) + "%");
-            txtBalanceValue.setTextColor(accent);
+            txtBalanceValue.setTextColor(Color.WHITE);
         } else {
             txtBalanceValue.setText("R " + balance + "%");
-            txtBalanceValue.setTextColor(accent);
+            txtBalanceValue.setTextColor(Color.WHITE);
         }
     }
 
@@ -526,8 +526,8 @@ public class ParrotEqualizerDialogFragment extends BottomSheetDialogFragment {
             chip.setTypeface(null, selected ? Typeface.BOLD : Typeface.NORMAL);
             chip.setTextColor(selected ? Color.WHITE : Color.parseColor("#9AA3B2"));
             chip.setBackground(AccentColorHelper.createRoundedRect(
-                    selected ? AccentColorHelper.withAlpha(accent, 0x38) : Color.parseColor("#161A22"),
-                    selected ? accent : Color.parseColor("#242A36"),
+                    selected ? Color.parseColor("#252B38") : Color.parseColor("#161A22"),
+                    selected ? Color.parseColor("#434C60") : Color.parseColor("#242A36"),
                     (int) (1 * density),
                     16f * density
             ));
@@ -679,7 +679,7 @@ public class ParrotEqualizerDialogFragment extends BottomSheetDialogFragment {
                 ? String.format(Locale.US, "%.1f dB", db)
                 : "0.0 dB";
         label.setText(text);
-        label.setTextColor(Math.abs(levelMb) > 10 ? accent : Color.parseColor("#8A93A2"));
+        label.setTextColor(Math.abs(levelMb) > 10 ? Color.WHITE : Color.parseColor("#8A93A2"));
     }
 
     private void applyPresetBands(int[] gainsMb, int accent) {
@@ -752,8 +752,8 @@ public class ParrotEqualizerDialogFragment extends BottomSheetDialogFragment {
             chip.setTypeface(null, selected ? Typeface.BOLD : Typeface.NORMAL);
             chip.setTextColor(selected ? Color.WHITE : Color.parseColor("#9AA3B2"));
             chip.setBackground(AccentColorHelper.createRoundedRect(
-                    selected ? AccentColorHelper.withAlpha(accent, 0x38) : Color.parseColor("#161A22"),
-                    selected ? accent : Color.parseColor("#242A36"),
+                    selected ? Color.parseColor("#252B38") : Color.parseColor("#161A22"),
+                    selected ? Color.parseColor("#434C60") : Color.parseColor("#242A36"),
                     (int) (1 * density),
                     14f * density
             ));

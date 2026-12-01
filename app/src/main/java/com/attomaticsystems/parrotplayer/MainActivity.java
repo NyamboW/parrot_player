@@ -183,7 +183,8 @@ public class MainActivity extends AppCompatActivity implements AutoHideScrollHel
         miniReceiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
-                if (intent.getAction() == null) return;
+                if (intent.getAction() == null)
+                    return;
                 switch (intent.getAction()) {
                     case MusicService.BROADCAST_UPDATE_UI: {
                         if (drawerLayout != null && drawerLayout.isDrawerOpen(GravityCompat.START)) {
@@ -208,8 +209,7 @@ public class MainActivity extends AppCompatActivity implements AutoHideScrollHel
                         }
                         miniSongName.setText(song);
                         miniPlayPause.setImageResource(
-                                isPlaying ? R.drawable.ic_pause : R.drawable.ic_play
-                        );
+                                isPlaying ? R.drawable.ic_pause : R.drawable.ic_play);
                         updateMiniProgressBar(currentPos, duration);
                         updateMiniAlbumArtAndArtist(songPath);
                         break;
@@ -263,7 +263,8 @@ public class MainActivity extends AppCompatActivity implements AutoHideScrollHel
     }
 
     private void handleShortcutIntent(Intent intent) {
-        if (intent == null || intent.getAction() == null) return;
+        if (intent == null || intent.getAction() == null)
+            return;
         String action = intent.getAction();
         if (!ACTION_SHORTCUT_SHUFFLE_ALL.equals(action)
                 && !ACTION_SHORTCUT_SEARCH.equals(action)
@@ -300,7 +301,8 @@ public class MainActivity extends AppCompatActivity implements AutoHideScrollHel
 
     private void ensureHomeDestination() {
         NavHostFragment navHost = getMainNavHostFragment();
-        if (navHost == null) return;
+        if (navHost == null)
+            return;
         NavController navController = navHost.getNavController();
         if (navController.getCurrentDestination() != null
                 && navController.getCurrentDestination().getId() != R.id.homeFragment) {
@@ -321,7 +323,8 @@ public class MainActivity extends AppCompatActivity implements AutoHideScrollHel
             }
             final ArrayList<String> finalSongs = songs;
             runOnUiThread(() -> {
-                if (isFinishing() || isDestroyed()) return;
+                if (isFinishing() || isDestroyed())
+                    return;
                 if (finalSongs.isEmpty()) {
                     Toast.makeText(MainActivity.this, "No tracks found to shuffle", Toast.LENGTH_SHORT).show();
                     return;
@@ -350,9 +353,11 @@ public class MainActivity extends AppCompatActivity implements AutoHideScrollHel
     }
 
     private void expandToolbarSearchWithRetry(final int attempt) {
-        if (isFinishing() || isDestroyed() || toolbar == null) return;
+        if (isFinishing() || isDestroyed() || toolbar == null)
+            return;
         toolbar.postDelayed(() -> {
-            if (isFinishing() || isDestroyed() || toolbar == null) return;
+            if (isFinishing() || isDestroyed() || toolbar == null)
+                return;
             android.view.Menu menu = toolbar.getMenu();
             android.view.MenuItem searchItem = menu != null ? menu.findItem(R.id.item_search) : null;
             if (searchItem != null) {
@@ -383,7 +388,8 @@ public class MainActivity extends AppCompatActivity implements AutoHideScrollHel
             }
         }
         toolbar.postDelayed(() -> {
-            if (isFinishing() || isDestroyed()) return;
+            if (isFinishing() || isDestroyed())
+                return;
             NavHostFragment delayedHost = getMainNavHostFragment();
             if (delayedHost != null) {
                 for (Fragment child : delayedHost.getChildFragmentManager().getFragments()) {
@@ -422,10 +428,9 @@ public class MainActivity extends AppCompatActivity implements AutoHideScrollHel
         if (navHostFragment != null) {
             NavController navController = navHostFragment.getNavController();
 
-            AppBarConfiguration appBarConfiguration =
-                    new AppBarConfiguration.Builder(navController.getGraph())
-                            .setOpenableLayout(drawerLayout)
-                            .build();
+            AppBarConfiguration appBarConfiguration = new AppBarConfiguration.Builder(navController.getGraph())
+                    .setOpenableLayout(drawerLayout)
+                    .build();
             NavigationUI.setupActionBarWithNavController(this, navController, appBarConfiguration);
 
             navController.addOnDestinationChangedListener((controller, destination, arguments) -> {
@@ -527,35 +532,37 @@ public class MainActivity extends AppCompatActivity implements AutoHideScrollHel
 
         int selectableBg = getSelectableItemBackgroundResId();
 
+        int activePillColor = Color.parseColor("#232834");
+
         if (isHome) {
             navRowHome.setBackground(AccentColorHelper.createRightRoundedPill(
-                    AccentColorHelper.withAlpha(accent, 0x26), 28f * density));
+                    activePillColor, 28f * density));
         } else {
             navRowHome.setBackgroundResource(selectableBg);
         }
         ImageViewCompat.setImageTintList(imgNavHome,
-                ColorStateList.valueOf(isHome ? accent : COLOR_INACTIVE_ITEM));
+                ColorStateList.valueOf(isHome ? COLOR_ACTIVE_TEXT : COLOR_INACTIVE_ITEM));
         txtNavHome.setTextColor(isHome ? COLOR_ACTIVE_TEXT : COLOR_INACTIVE_ITEM);
         txtNavHome.setTypeface(null, isHome ? Typeface.BOLD : Typeface.NORMAL);
 
         if (isFav) {
             navRowFavorites.setBackground(AccentColorHelper.createRightRoundedPill(
-                    AccentColorHelper.withAlpha(accent, 0x26), 28f * density));
+                    activePillColor, 28f * density));
         } else {
             navRowFavorites.setBackgroundResource(selectableBg);
         }
         ImageViewCompat.setImageTintList(imgNavFavorites,
-                ColorStateList.valueOf(isFav ? accent : COLOR_INACTIVE_ITEM));
+                ColorStateList.valueOf(isFav ? COLOR_ACTIVE_TEXT : COLOR_INACTIVE_ITEM));
         txtNavFavorites.setTextColor(isFav ? COLOR_ACTIVE_TEXT : COLOR_INACTIVE_ITEM);
         txtNavFavorites.setTypeface(null, isFav ? Typeface.BOLD : Typeface.NORMAL);
 
         ImageViewCompat.setImageTintList(btnDrawerSettings,
-                ColorStateList.valueOf(isSettings ? accent : COLOR_BOTTOM_ICON));
+                ColorStateList.valueOf(isSettings ? COLOR_ACTIVE_TEXT : COLOR_BOTTOM_ICON));
         ImageViewCompat.setImageTintList(btnDrawerAbout,
-                ColorStateList.valueOf(isAbout ? accent : COLOR_BOTTOM_ICON));
+                ColorStateList.valueOf(isAbout ? COLOR_ACTIVE_TEXT : COLOR_BOTTOM_ICON));
 
         if (imgMiniMusic != null && !miniHasActualArt) {
-            ImageViewCompat.setImageTintList(imgMiniMusic, ColorStateList.valueOf(accent));
+            ImageViewCompat.setImageTintList(imgMiniMusic, ColorStateList.valueOf(Color.parseColor("#9AA3B2")));
         }
         if (miniProgressBar != null) {
             miniProgressBar.setProgressTintList(ColorStateList.valueOf(accent));
@@ -649,7 +656,8 @@ public class MainActivity extends AppCompatActivity implements AutoHideScrollHel
     }
 
     private void refreshDrawerPlaylists() {
-        if (playlistManager == null || drawerPlaylistsAdapter == null) return;
+        if (playlistManager == null || drawerPlaylistsAdapter == null)
+            return;
         drawerPlaylists.clear();
         for (String pl : playlistManager.getPlaylists()) {
             drawerPlaylists.add(new DrawerPlaylistEntry(false, null, pl));
@@ -691,8 +699,7 @@ public class MainActivity extends AppCompatActivity implements AutoHideScrollHel
                     selectedDrawerPlaylist = name;
                     refreshDrawerPlaylists();
                     Toast.makeText(this, "Playlist '" + name + "' created", Toast.LENGTH_SHORT).show();
-                }
-        );
+                });
     }
 
     private void confirmDeletePlaylist(String playlistName) {
@@ -712,8 +719,7 @@ public class MainActivity extends AppCompatActivity implements AutoHideScrollHel
                     Toast.makeText(this, "Playlist deleted", Toast.LENGTH_SHORT).show();
                 },
                 null,
-                null
-        );
+                null);
     }
 
     private void openSoundEffectsDialog() {
@@ -721,7 +727,8 @@ public class MainActivity extends AppCompatActivity implements AutoHideScrollHel
     }
 
     private void updateMiniProgressBar(int currentPos, int duration) {
-        if (miniProgressBar == null) return;
+        if (miniProgressBar == null)
+            return;
         if (duration > 0) {
             miniProgressBar.setMax(duration);
             miniProgressBar.setProgress(Math.max(0, Math.min(duration, currentPos)));
@@ -747,7 +754,8 @@ public class MainActivity extends AppCompatActivity implements AutoHideScrollHel
             }
         });
 
-        if (imgMiniMusic == null) return;
+        if (imgMiniMusic == null)
+            return;
         imgMiniMusic.setTag(songPath);
         AlbumArtLoader loader = AlbumArtLoader.getInstance();
         Bitmap cached = loader.getBestCachedArt(songPath);
@@ -766,7 +774,8 @@ public class MainActivity extends AppCompatActivity implements AutoHideScrollHel
     }
 
     private void applyMiniAlbumArtBitmap(Bitmap bitmap) {
-        if (imgMiniMusic == null) return;
+        if (imgMiniMusic == null)
+            return;
         miniHasActualArt = true;
         imgMiniMusic.setPadding(0, 0, 0, 0);
         ImageViewCompat.setImageTintList(imgMiniMusic, null);
@@ -774,7 +783,8 @@ public class MainActivity extends AppCompatActivity implements AutoHideScrollHel
     }
 
     private void applyMiniDefaultArtIcon() {
-        if (imgMiniMusic == null) return;
+        if (imgMiniMusic == null)
+            return;
         miniHasActualArt = false;
         int pad = (int) (10 * getResources().getDisplayMetrics().density);
         imgMiniMusic.setPadding(pad, pad, pad, pad);
@@ -785,7 +795,8 @@ public class MainActivity extends AppCompatActivity implements AutoHideScrollHel
 
     @SuppressLint("ClickableViewAccessibility")
     private void setupMiniPlayerGestures() {
-        if (miniPlayer == null) return;
+        if (miniPlayer == null)
+            return;
         final GestureDetector detector = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
             private static final int SWIPE_THRESHOLD = 75;
             private static final int SWIPE_VELOCITY_THRESHOLD = 120;
@@ -810,7 +821,8 @@ public class MainActivity extends AppCompatActivity implements AutoHideScrollHel
 
             @Override
             public boolean onFling(MotionEvent e1, MotionEvent e2, float velocityX, float velocityY) {
-                if (e1 == null || e2 == null) return false;
+                if (e1 == null || e2 == null)
+                    return false;
                 float diffX = e2.getX() - e1.getX();
                 float diffY = e2.getY() - e1.getY();
                 if (Math.abs(diffX) > Math.abs(diffY)
@@ -856,7 +868,8 @@ public class MainActivity extends AppCompatActivity implements AutoHideScrollHel
 
     @Override
     public void setBarsVisible(boolean visible) {
-        if (areBarsVisible == visible) return;
+        if (areBarsVisible == visible)
+            return;
         areBarsVisible = visible;
 
         View homeTopContainer = findViewById(R.id.homeTopContainer);
@@ -887,7 +900,8 @@ public class MainActivity extends AppCompatActivity implements AutoHideScrollHel
         intent.setAction(MusicService.ACTION_REQUEST_UPDATE);
         try {
             startService(intent);
-        } catch (IllegalStateException ignored) {}
+        } catch (IllegalStateException ignored) {
+        }
 
         miniProgressHandler.removeCallbacks(miniProgressRunnable);
         miniProgressHandler.post(miniProgressRunnable);
@@ -902,7 +916,8 @@ public class MainActivity extends AppCompatActivity implements AutoHideScrollHel
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (miniReceiver != null) unregisterReceiver(miniReceiver);
+        if (miniReceiver != null)
+            unregisterReceiver(miniReceiver);
         if (isBound) {
             unbindService(serviceConnection);
             isBound = false;
@@ -915,10 +930,9 @@ public class MainActivity extends AppCompatActivity implements AutoHideScrollHel
                 .findFragmentById(R.id.navHostFragment);
         if (navHostFragment != null) {
             NavController navController = navHostFragment.getNavController();
-            AppBarConfiguration appBarConfiguration =
-                    new AppBarConfiguration.Builder(navController.getGraph())
-                            .setOpenableLayout(drawerLayout)
-                            .build();
+            AppBarConfiguration appBarConfiguration = new AppBarConfiguration.Builder(navController.getGraph())
+                    .setOpenableLayout(drawerLayout)
+                    .build();
             return NavigationUI.navigateUp(navController, appBarConfiguration)
                     || super.onSupportNavigateUp();
         }

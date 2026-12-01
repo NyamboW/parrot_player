@@ -199,11 +199,13 @@ public class SettingsFragment extends Fragment {
     private void applyAccentColor() {
         if (!isAdded()) return;
         int accent = AccentColorHelper.getAccentColor(requireContext());
-        ColorStateList accentList = ColorStateList.valueOf(accent);
+        int mutedHeader = Color.parseColor("#8A93A2");
+        int neutralValue = Color.parseColor("#E6EAF2");
+        ColorStateList neutralIconList = ColorStateList.valueOf(Color.parseColor("#B0B8C7"));
 
-        if (headerPlaybackTiming != null) headerPlaybackTiming.setTextColor(accent);
-        if (headerAudioHeadset != null) headerAudioHeadset.setTextColor(accent);
-        if (headerLibraryDisplay != null) headerLibraryDisplay.setTextColor(accent);
+        if (headerPlaybackTiming != null) headerPlaybackTiming.setTextColor(mutedHeader);
+        if (headerAudioHeadset != null) headerAudioHeadset.setTextColor(mutedHeader);
+        if (headerLibraryDisplay != null) headerLibraryDisplay.setTextColor(mutedHeader);
 
         ImageView[] icons = new ImageView[]{
                 iconSleepTimer, iconPlaybackSpeed, iconCrossfade, iconSkipSilence,
@@ -212,13 +214,13 @@ public class SettingsFragment extends Fragment {
         };
         for (ImageView icon : icons) {
             if (icon != null) {
-                ImageViewCompat.setImageTintList(icon, accentList);
+                ImageViewCompat.setImageTintList(icon, neutralIconList);
             }
         }
 
-        if (txtSleepTimerValue != null) txtSleepTimerValue.setTextColor(accent);
-        if (txtPlaybackSpeedValue != null) txtPlaybackSpeedValue.setTextColor(accent);
-        if (txtCrossfadeValue != null) txtCrossfadeValue.setTextColor(accent);
+        if (txtSleepTimerValue != null) txtSleepTimerValue.setTextColor(neutralValue);
+        if (txtPlaybackSpeedValue != null) txtPlaybackSpeedValue.setTextColor(neutralValue);
+        if (txtCrossfadeValue != null) txtCrossfadeValue.setTextColor(neutralValue);
 
         AccentColorHelper.tintSeekBar(seekBarSleepTimer, accent);
         AccentColorHelper.tintSeekBar(seekBarPlaybackSpeed, accent);

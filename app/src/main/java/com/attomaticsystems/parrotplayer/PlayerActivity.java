@@ -1013,7 +1013,7 @@ public class PlayerActivity extends AppCompatActivity {
 
         // Sleep Timer section
         TextView timerHeader = new TextView(this);
-        timerHeader.setTextColor(accent);
+        timerHeader.setTextColor(Color.parseColor("#8A93A2"));
         timerHeader.setTextSize(11f);
         timerHeader.setLetterSpacing(0.08f);
         timerHeader.setTypeface(null, Typeface.BOLD);
@@ -1073,7 +1073,7 @@ public class PlayerActivity extends AppCompatActivity {
         TextView speedHeader = new TextView(this);
         float currentSpeed = getActivePlaybackSpeed();
         speedHeader.setText("PLAYBACK SPEED  •  " + formatSpeedChip(currentSpeed));
-        speedHeader.setTextColor(accent);
+        speedHeader.setTextColor(Color.parseColor("#8A93A2"));
         speedHeader.setTextSize(11f);
         speedHeader.setLetterSpacing(0.08f);
         speedHeader.setTypeface(null, Typeface.BOLD);
@@ -1114,7 +1114,7 @@ public class PlayerActivity extends AppCompatActivity {
         TextView pitchHeader = new TextView(this);
         int currentPitchSt = getActivePitchSemitones();
         pitchHeader.setText("AUDIO PITCH  •  " + formatPitchChip(currentPitchSt));
-        pitchHeader.setTextColor(accent);
+        pitchHeader.setTextColor(Color.parseColor("#8A93A2"));
         pitchHeader.setTextSize(11f);
         pitchHeader.setLetterSpacing(0.08f);
         pitchHeader.setTypeface(null, Typeface.BOLD);
@@ -1279,15 +1279,15 @@ public class PlayerActivity extends AppCompatActivity {
 
     private void styleOptionChip(TextView chip, boolean selected, int accent, float density) {
         if (selected) {
-            chip.setTextColor(accent);
+            chip.setTextColor(Color.WHITE);
             chip.setBackground(AccentColorHelper.createRoundedRect(
-                    AccentColorHelper.withAlpha(accent, 0x26),
-                    AccentColorHelper.withAlpha(accent, 0x66),
+                    Color.parseColor("#252B38"),
+                    Color.parseColor("#475166"),
                     (int) (1 * density),
                     12f * density
             ));
         } else {
-            chip.setTextColor(Color.parseColor("#D5DCE6"));
+            chip.setTextColor(Color.parseColor("#9AA3B2"));
             chip.setBackgroundResource(R.drawable.card_surface_bg);
         }
     }

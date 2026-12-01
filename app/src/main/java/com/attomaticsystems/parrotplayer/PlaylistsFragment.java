@@ -191,18 +191,14 @@ public class PlaylistsFragment extends Fragment {
                 PlaylistRowItem item = rowItems.get(i);
 
                 if (item.isCreateCard) {
-                    card.setBackground(AccentColorHelper.createRoundedRect(
-                            AccentColorHelper.withAlpha(accent, 0x1A),
-                            AccentColorHelper.withAlpha(accent, 0x40),
-                            (int) (1 * density),
-                            14f * density));
-                    coverCard.setCardBackgroundColor(AccentColorHelper.withAlpha(accent, 0x24));
+                    card.setBackgroundResource(R.drawable.card_surface_bg);
+                    coverCard.setCardBackgroundColor(Color.parseColor("#222836"));
                     imgCover.setTag(null);
                     imgCover.setPadding(padPx, padPx, padPx, padPx);
                     imgCover.setImageResource(R.drawable.ic_nav_playlist_add);
-                    imgCover.setImageTintList(ColorStateList.valueOf(accent));
+                    imgCover.setImageTintList(ColorStateList.valueOf(Color.parseColor("#E6EAF2")));
                     txtName.setText(item.displayName);
-                    txtName.setTextColor(accent);
+                    txtName.setTextColor(Color.parseColor("#F4F6FA"));
                     txtCount.setText(item.subtitlePrefix);
                     imgArrow.setVisibility(View.GONE);
                 } else {

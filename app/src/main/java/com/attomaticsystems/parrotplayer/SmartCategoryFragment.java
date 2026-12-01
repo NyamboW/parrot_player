@@ -273,11 +273,10 @@ public class SmartCategoryFragment extends Fragment {
                     if (imgCheckMark != null) {
                         imgCheckMark.setVisibility(View.VISIBLE);
                         imgCheckMark.setImageResource(isChecked
-                                ? R.drawable.ic_check_circle_filled
+                                ? R.drawable.ic_check_simple
                                 : R.drawable.ic_check_circle_outline);
-                        imgCheckMark.setImageTintList(isChecked
-                                ? ColorStateList.valueOf(AccentColorHelper.getAccentColor(requireContext()))
-                                : null);
+                        imgCheckMark.setImageTintList(ColorStateList.valueOf(
+                                isChecked ? android.graphics.Color.WHITE : android.graphics.Color.parseColor("#3D4454")));
                     }
                 } else {
                     if (btnMore != null) btnMore.setVisibility(View.VISIBLE);

@@ -8,6 +8,7 @@ import android.content.IntentFilter;
 import android.content.res.ColorStateList;
 import android.database.Cursor;
 import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -192,42 +193,32 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
     }
 
     private void applyAccentStyle() {
-        int accent = AccentColorHelper.getAccentColor(this);
-        float density = getResources().getDisplayMetrics().density;
+        int neutralIcon = Color.parseColor("#D5DCE6");
+        int neutralSurface = Color.parseColor("#1D222D");
 
         if (emptyPlaylistIconCard != null) {
-            emptyPlaylistIconCard.setCardBackgroundColor(AccentColorHelper.withAlpha(accent, 0x22));
+            emptyPlaylistIconCard.setCardBackgroundColor(neutralSurface);
         }
         if (imgEmptyPlaylistIcon != null) {
-            imgEmptyPlaylistIcon.setImageTintList(ColorStateList.valueOf(accent));
+            imgEmptyPlaylistIcon.setImageTintList(ColorStateList.valueOf(neutralIcon));
         }
         if (btnEmptyImportFolder != null) {
-            btnEmptyImportFolder.setBackground(AccentColorHelper.createRoundedRect(
-                    AccentColorHelper.withAlpha(accent, 0x20),
-                    AccentColorHelper.withAlpha(accent, 0x55),
-                    (int) (1 * density),
-                    14f * density
-            ));
+            btnEmptyImportFolder.setBackgroundResource(R.drawable.card_create_playlist_bg);
         }
         if (imgEmptyImportFolderBtn != null) {
-            imgEmptyImportFolderBtn.setImageTintList(ColorStateList.valueOf(accent));
+            imgEmptyImportFolderBtn.setImageTintList(ColorStateList.valueOf(neutralIcon));
         }
         if (txtEmptyImportFolderBtn != null) {
-            txtEmptyImportFolderBtn.setTextColor(accent);
+            txtEmptyImportFolderBtn.setTextColor(Color.WHITE);
         }
         if (btnTopImportFolder != null) {
-            btnTopImportFolder.setBackground(AccentColorHelper.createRoundedRect(
-                    AccentColorHelper.withAlpha(accent, 0x20),
-                    AccentColorHelper.withAlpha(accent, 0x55),
-                    (int) (1 * density),
-                    12f * density
-            ));
+            btnTopImportFolder.setBackgroundResource(R.drawable.card_create_playlist_bg);
         }
         if (imgTopImportFolder != null) {
-            imgTopImportFolder.setImageTintList(ColorStateList.valueOf(accent));
+            imgTopImportFolder.setImageTintList(ColorStateList.valueOf(neutralIcon));
         }
         if (txtTopImportFolder != null) {
-            txtTopImportFolder.setTextColor(accent);
+            txtTopImportFolder.setTextColor(Color.WHITE);
         }
     }
 
@@ -863,11 +854,10 @@ public class GroupSongsActivity extends AppCompatActivity implements AutoHideScr
                     if (imgCheckMark != null) {
                         imgCheckMark.setVisibility(View.VISIBLE);
                         imgCheckMark.setImageResource(isChecked
-                                ? R.drawable.ic_check_circle_filled
+                                ? R.drawable.ic_check_simple
                                 : R.drawable.ic_check_circle_outline);
-                        imgCheckMark.setImageTintList(isChecked
-                                ? ColorStateList.valueOf(AccentColorHelper.getAccentColor(GroupSongsActivity.this))
-                                : null);
+                        imgCheckMark.setImageTintList(ColorStateList.valueOf(
+                                isChecked ? android.graphics.Color.WHITE : android.graphics.Color.parseColor("#3D4454")));
                     }
                 } else {
                     if (btnMore != null) btnMore.setVisibility(View.VISIBLE);

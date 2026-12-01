@@ -164,8 +164,7 @@ public class FoldersFragment extends Fragment {
                 TextView txtPath = v.findViewById(R.id.txtFolderPath);
 
                 if (imgFolderIcon != null) {
-                    imgFolderIcon.setImageTintList(ColorStateList.valueOf(
-                            AccentColorHelper.getAccentColor(requireContext())));
+                    imgFolderIcon.setImageTintList(ColorStateList.valueOf(android.graphics.Color.parseColor("#9AA3B2")));
                 }
 
                 FolderItem item = folders.get(i);

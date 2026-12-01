@@ -225,42 +225,29 @@ public final class TrackTagEditorHelper {
         card.setBackground(cardBg);
 
         // Header
-        LinearLayout header = new LinearLayout(context);
-        header.setOrientation(LinearLayout.HORIZONTAL);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-
-        ImageView icon = new ImageView(context);
-        int iconSize = Math.round(22 * density);
-        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(iconSize, iconSize);
-        iconLp.setMarginEnd(Math.round(10 * density));
-        icon.setLayoutParams(iconLp);
-        icon.setImageResource(R.drawable.ic_music);
-        ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(accent));
-        header.addView(icon);
-
         TextView txtHeader = new TextView(context);
         txtHeader.setText("Edit Track Tags & Lyrics");
         txtHeader.setTextColor(Color.WHITE);
-        txtHeader.setTextSize(18f);
+        txtHeader.setTextSize(17.5f);
         txtHeader.setTypeface(null, Typeface.BOLD);
-        header.addView(txtHeader);
-        card.addView(header);
+        card.addView(txtHeader);
 
         ScrollView scrollView = new ScrollView(context);
         LinearLayout.LayoutParams scrollLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        scrollLp.topMargin = Math.round(14 * density);
+        scrollLp.topMargin = Math.round(12 * density);
         scrollView.setLayoutParams(scrollLp);
 
         LinearLayout form = new LinearLayout(context);
         form.setOrientation(LinearLayout.VERTICAL);
         scrollView.addView(form);
 
-        final EditText inputTitle = addLabeledInput(context, form, "TITLE", initialTitle, "Track title", false, accent, density);
-        final EditText inputArtist = addLabeledInput(context, form, "ARTIST", initialArtist, "Artist name", false, accent, density);
-        final EditText inputAlbum = addLabeledInput(context, form, "ALBUM", initialAlbum, "Album name", false, accent, density);
+        int mutedLabelColor = Color.parseColor("#8F98A8");
+        final EditText inputTitle = addLabeledInput(context, form, "TITLE", initialTitle, "Track title", false, mutedLabelColor, density);
+        final EditText inputArtist = addLabeledInput(context, form, "ARTIST", initialArtist, "Artist name", false, mutedLabelColor, density);
+        final EditText inputAlbum = addLabeledInput(context, form, "ALBUM", initialAlbum, "Album name", false, mutedLabelColor, density);
         final EditText inputLyrics = addLabeledInput(context, form, "LYRICS (PLAIN OR [mm:ss.xx] LRC)",
-                initialLyrics, "Paste plain lyrics or timestamped [00:12.50] LRC lines...", true, accent, density);
+                initialLyrics, "Paste plain lyrics or timestamped [00:12.50] LRC lines...", true, mutedLabelColor, density);
 
         card.addView(scrollView);
 
@@ -285,11 +272,11 @@ public final class TrackTagEditorHelper {
         rowLp.topMargin = Math.round(16 * density);
         btnRow.setLayoutParams(rowLp);
 
-        TextView btnCancel = createActionButton(context, "Cancel", Color.parseColor("#242A36"), Color.parseColor("#9AA3B5"), false, density);
+        TextView btnCancel = createActionButton(context, "Cancel", Color.parseColor("#222733"), Color.parseColor("#8F98A8"), false, density);
         btnCancel.setOnClickListener(v -> dialog.dismiss());
         btnRow.addView(btnCancel);
 
-        TextView btnSave = createActionButton(context, "Save Tags", accent, Color.WHITE, true, density);
+        TextView btnSave = createActionButton(context, "Save Tags", Color.parseColor("#F2F4F8"), Color.parseColor("#111318"), true, density);
         LinearLayout.LayoutParams saveLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         saveLp.setMarginStart(Math.round(10 * density));

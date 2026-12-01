@@ -198,8 +198,7 @@ public class GenresFragment extends Fragment {
                     int padPx = (int) (11 * getResources().getDisplayMetrics().density);
                     imgAvatar.setPadding(padPx, padPx, padPx, padPx);
                     imgAvatar.setImageResource(R.drawable.ic_music);
-                    imgAvatar.setImageTintList(ColorStateList.valueOf(
-                            AccentColorHelper.getAccentColor(requireContext())));
+                    imgAvatar.setImageTintList(ColorStateList.valueOf(android.graphics.Color.parseColor("#9AA3B2")));
                     if (artPath != null && !loader.hasNoArt(artPath)) {
                         loader.loadThumbArt(artPath, bitmap -> {
                             if (bitmap != null && isAdded() && artPath.equals(imgAvatar.getTag())) {
