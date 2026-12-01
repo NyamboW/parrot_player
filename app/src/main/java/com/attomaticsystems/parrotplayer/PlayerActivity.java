@@ -80,6 +80,7 @@ public class PlayerActivity extends AppCompatActivity {
     private LinearLayout liveLyricBanner, lyricsOverlayContainer, lyricsLinesContainer;
     private ImageView imgLiveLyricIcon;
     private TextView txtLiveLyricLine, txtLiveLyricExpand, txtLyricsBadge, btnCloseLyricsOverlay;
+    private View seekCornerGlow;
     private TextView txtSeekRippleOverlay;
     private ScrollView lyricsScrollView;
     private final ArrayList<TextView> lyricLineViews = new ArrayList<>();
@@ -256,6 +257,7 @@ public class PlayerActivity extends AppCompatActivity {
         btnCloseLyricsOverlay = findViewById(R.id.btnCloseLyricsOverlay);
         lyricsScrollView = findViewById(R.id.lyricsScrollView);
         lyricsLinesContainer = findViewById(R.id.lyricsLinesContainer);
+        seekCornerGlow = findViewById(R.id.seekCornerGlow);
         txtSeekRippleOverlay = findViewById(R.id.txtSeekRippleOverlay);
 
         txtSong.setSelected(true);
@@ -1437,27 +1439,76 @@ public class PlayerActivity extends AppCompatActivity {
     }
 
     private void showSeekRippleFeedback(int deltaMs, int targetMs) {
-        if (txtSeekRippleOverlay == null) return;
+        if (seekCornerGlow == null && txtSeekRippleOverlay == null) return;
+        boolean forward = deltaMs >= 0;
         int sec = Math.abs(deltaMs) / 1000;
-        String label = (deltaMs >= 0 ? "⏩  +" : "⏪  -") + sec + "s  •  " + formatTime(targetMs);
-        txtSeekRippleOverlay.setText(label);
-        txtSeekRippleOverlay.animate().cancel();
-        txtSeekRippleOverlay.setVisibility(View.VISIBLE);
-        txtSeekRippleOverlay.setAlpha(0f);
-        txtSeekRippleOverlay.setScaleX(0.88f);
-        txtSeekRippleOverlay.setScaleY(0.88f);
-        txtSeekRippleOverlay.animate()
-                .alpha(1f)
-                .scaleX(1f)
-                .scaleY(1f)
-                .setDuration(130)
-                .withEndAction(() -> txtSeekRippleOverlay.animate()
-                        .alpha(0f)
-                        .setStartDelay(520)
-                        .setDuration(200)
-                        .withEndAction(() -> txtSeekRippleOverlay.setVisibility(View.GONE))
-                        .start())
-                .start();
+        int cornerGravity = Gravity.BOTTOM | (forward ? Gravity.END : Gravity.START);
+        int accent = AccentColorHelper.getAccentColor(this);
+        float density = getResources().getDisplayMetrics().density;
+
+        if (seekCornerGlow != null) {
+            ViewGroup.LayoutParams rawLp = seekCornerGlow.getLayoutParams();
+            if (rawLp instanceof android.widget.FrameLayout.LayoutParams) {
+                android.widget.FrameLayout.LayoutParams flp = (android.widget.FrameLayout.LayoutParams) rawLp;
+                if (flp.gravity != cornerGravity) {
+                    flp.gravity = cornerGravity;
+                    seekCornerGlow.setLayoutParams(flp);
+                }
+            }
+
+            GradientDrawable cornerGlow = new GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    new int[]{
+                            ColorUtils.setAlphaComponent(accent, 115),
+                            ColorUtils.setAlphaComponent(accent, 36),
+                            Color.TRANSPARENT
+                    }
+            );
+            cornerGlow.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+            cornerGlow.setGradientRadius(155f * density);
+            cornerGlow.setGradientCenter(forward ? 1.0f : 0.0f, 1.0f);
+            seekCornerGlow.setBackground(cornerGlow);
+
+            seekCornerGlow.animate().cancel();
+            seekCornerGlow.setVisibility(View.VISIBLE);
+            seekCornerGlow.setAlpha(0f);
+            seekCornerGlow.animate()
+                    .alpha(1f)
+                    .setDuration(110)
+                    .withEndAction(() -> seekCornerGlow.animate()
+                            .alpha(0f)
+                            .setStartDelay(220)
+                            .setDuration(320)
+                            .withEndAction(() -> seekCornerGlow.setVisibility(View.GONE))
+                            .start())
+                    .start();
+        }
+
+        if (txtSeekRippleOverlay != null) {
+            ViewGroup.LayoutParams rawLp = txtSeekRippleOverlay.getLayoutParams();
+            if (rawLp instanceof android.widget.FrameLayout.LayoutParams) {
+                android.widget.FrameLayout.LayoutParams flp = (android.widget.FrameLayout.LayoutParams) rawLp;
+                if (flp.gravity != cornerGravity) {
+                    flp.gravity = cornerGravity;
+                    txtSeekRippleOverlay.setLayoutParams(flp);
+                }
+            }
+            txtSeekRippleOverlay.setText((forward ? "+" : "-") + sec + "s");
+            txtSeekRippleOverlay.setTextColor(ColorUtils.blendARGB(Color.WHITE, accent, 0.25f));
+            txtSeekRippleOverlay.animate().cancel();
+            txtSeekRippleOverlay.setVisibility(View.VISIBLE);
+            txtSeekRippleOverlay.setAlpha(0f);
+            txtSeekRippleOverlay.animate()
+                    .alpha(0.95f)
+                    .setDuration(110)
+                    .withEndAction(() -> txtSeekRippleOverlay.animate()
+                            .alpha(0f)
+                            .setStartDelay(220)
+                            .setDuration(300)
+                            .withEndAction(() -> txtSeekRippleOverlay.setVisibility(View.GONE))
+                            .start())
+                    .start();
+        }
     }
 
     private void openBookmarksModal() {
